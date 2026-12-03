@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.5
+
+**New: Endgame Gear support** 🖱️
+
+- **Endgame Gear XM2w 4k v2**, through its 4K dongle or on the cable. The XM2w 4k v1 and OP1w 4k (v1 and v2) use the same protocol, so they should work too.
+- Built from the open-source protocol work of [vole](https://github.com/johanneszab/vole) and [Endgame_Gear_Web_Configurator](https://github.com/Janlhin/Endgame_Gear_Web_Configurator). It hasn't been tested on a real Endgame Gear mouse yet: if you own one, please [tell me whether it works](https://github.com/giannisBFMV/traymouse/issues/new/choose).
+- This mouse doesn't report charging, so the ⚡ shows whenever it's plugged in by cable.
+
 ## v1.0.4
 
 **New: an app icon** 🎨

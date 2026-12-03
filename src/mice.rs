@@ -1,6 +1,7 @@
 //! Battery reading per brand, over Windows' own HID API (what hidapi wraps).
 //! LAMZU: from lamzu.net's web driver (tested). Razer: from OpenRazer. Logitech: HID++ 2.0, from Solaar.
 //! Logitech tested with a G Pro Wireless (receiver and cable). Razer is written from OpenRazer, untested.
+//! Endgame Gear 4K family: from the open-source vole / Endgame_Gear_Web_Configurator protocol notes, untested here.
 
 use std::{mem::zeroed, ptr::null_mut, time::{Duration, Instant}};
 use windows_sys::Win32::{
@@ -18,7 +19,7 @@ pub struct Battery {
 
 /// Each brand returns the battery if this HID interface is its mouse and the mouse answers.
 type Brand = fn(&str, &[u16]) -> Option<Battery>;
-const BRANDS: [Brand; 3] = [lamzu, razer, logitech]; // order used when several mice answer
+const BRANDS: [Brand; 4] = [lamzu, razer, logitech, endgame]; // order used when several mice answer
 
 /// Battery of the first supported mouse that answers, as a percent. None = no supported mouse answering.
 /// (A plugged-in receiver whose mouse is off doesn't block another mouse that's in use.)
@@ -47,7 +48,7 @@ fn lamzu_read(dev: &Hid, n: usize) -> Option<Battery> {
     req[6] = 0x83;
     dev.set_feature(&req)?;
     std::thread::sleep(Duration::from_millis(100));
-    lamzu_parse(&dev.get_feature(n)?).filter(|b| b.percent > 0) // 0 = mouse off/asleep
+    lamzu_parse(&dev.get_feature(0, n)?).filter(|b| b.percent > 0) // 0 = mouse off/asleep
 }
 
 /// Reply layout: a1 .. 02 .. 83 charge-status percent (the web app's ChargeStatus: 1 = charging).
@@ -87,7 +88,7 @@ fn razer_get(dev: &Hid, id: u8) -> Option<u8> {
     for _ in 0..3 {
         dev.set_feature(&req)?;
         std::thread::sleep(Duration::from_millis(60)); // OpenRazer waits ~60ms for wireless receivers
-        let reply = dev.get_feature(91)?;
+        let reply = dev.get_feature(0, 91)?;
         match reply[1] {
             0x02 => return Some(reply[10]),
             0x01 => continue, // busy, ask again
@@ -198,6 +199,74 @@ pub fn voltage_to_percent(mv: u16) -> u8 {
     })
 }
 
+// ---------- Endgame Gear 4K family (XM2w 4k / OP1w 4k, v1 and v2), 4K dongle or cable ----------
+
+const ENDGAME_DONGLE: &str = "pid_1970";
+const ENDGAME_WIRED: [&str; 4] = ["pid_1968", "pid_1982", "pid_1972", "pid_1984"]; // XM2w 4k v1, v2, OP1w 4k v1, v2
+
+fn endgame(path: &str, wide: &[u16]) -> Option<Battery> {
+    let wired = ENDGAME_WIRED.iter().any(|p| path.contains(p));
+    if !path.contains("vid_3367&") || !(wired || path.contains(ENDGAME_DONGLE)) {
+        return None;
+    }
+    let dev = Hid::open(wide, false)?;
+    let caps = dev.caps()?;
+    if caps.UsagePage != 0xFF01 || caps.Usage != 0x0002 || caps.FeatureReportByteLength != 64 {
+        return None; // the 64-byte config report 0xA1 lives on one collection only
+    }
+    let percent = match endgame_battery(&dev) {
+        Ok(p) => p,
+        // the dongle goes quiet after a failed exchange until it gets this probe. Never sent for a mouse that
+        // said it's asleep, so we don't keep waking it every poll.
+        Err(true) if !wired => {
+            let mut probe = [0u8; 64];
+            probe[..4].copy_from_slice(&[0xA1, 0x0F, 0x01, 0x00]);
+            dev.set_feature(&probe)?;
+            std::thread::sleep(Duration::from_millis(200));
+            endgame_battery(&dev).ok()?
+        }
+        Err(_) => return None,
+    };
+    // no charging flag in this protocol; on the cable it is charging (or full), like the official tool shows
+    Some(Battery { percent, charging: wired })
+}
+
+/// Sends the battery command (0xB4) and reads the reply, retrying while the dongle says busy.
+/// Err(true) = the exchange itself failed (no reply / stayed busy); Err(false) = the mouse is asleep or away.
+fn endgame_battery(dev: &Hid) -> Result<u8, bool> {
+    let mut req = [0u8; 64];
+    req[..2].copy_from_slice(&[0xA1, 0xB4]);
+    dev.set_feature(&req).ok_or(true)?;
+    for wait in [200, 300, 400] {
+        std::thread::sleep(Duration::from_millis(wait));
+        match endgame_parse(&dev.get_feature(0xA1, 64).ok_or(true)?) {
+            Reply::Busy => continue,
+            Reply::Battery(p) => return Ok(p),
+            Reply::Asleep => return Err(false),
+            Reply::Other => return Err(true),
+        }
+    }
+    Err(true)
+}
+
+#[derive(Debug, PartialEq)]
+pub enum Reply {
+    Battery(u8),
+    Busy,   // status 0x03: the mouse hasn't answered the dongle yet
+    Asleep, // status 0x08 / 0x11: mouse asleep or out of range
+    Other,
+}
+
+/// Reply: a1 status .. percent at [16].
+pub fn endgame_parse(r: &[u8]) -> Reply {
+    match (r.first(), r.get(1), r.get(16)) {
+        (Some(0xA1), Some(0x01), Some(&p)) if p <= 100 => Reply::Battery(p),
+        (Some(0xA1), Some(0x03), _) => Reply::Busy,
+        (Some(0xA1), Some(0x08 | 0x11), _) => Reply::Asleep,
+        _ => Reply::Other,
+    }
+}
+
 // ---------- Windows HID plumbing ----------
 
 /// Calls `f` with each HID interface's lowercased path and its NUL-terminated wide path, until it returns Some.
@@ -268,8 +337,9 @@ impl Hid {
         (unsafe { HidD_SetFeature(self.0, data.as_ptr() as _, data.len() as u32) } != 0).then_some(())
     }
 
-    fn get_feature(&self, len: usize) -> Option<Vec<u8>> {
-        let mut buf = vec![0u8; len]; // buf[0] = report id 0
+    fn get_feature(&self, id: u8, len: usize) -> Option<Vec<u8>> {
+        let mut buf = vec![0u8; len];
+        buf[0] = id; // report id
         (unsafe { HidD_GetFeature(self.0, buf.as_mut_ptr() as _, len as u32) } != 0).then_some(buf)
     }
 
@@ -343,6 +413,22 @@ mod tests {
             }
             None::<()>
         });
+    }
+
+    #[test]
+    fn endgame_reply() {
+        let mut r = [0u8; 64];
+        r[0] = 0xA1;
+        r[1] = 0x01;
+        r[16] = 0x41;
+        assert_eq!(endgame_parse(&r), Reply::Battery(65));
+        r[16] = 101;
+        assert_eq!(endgame_parse(&r), Reply::Other); // not a percent
+        r[1] = 0x03;
+        assert_eq!(endgame_parse(&r), Reply::Busy);
+        r[1] = 0x08;
+        assert_eq!(endgame_parse(&r), Reply::Asleep);
+        assert_eq!(endgame_parse(&[0u8; 64]), Reply::Other);
     }
 
     #[test]

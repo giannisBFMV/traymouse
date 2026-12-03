@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TrayMouse: wireless mouse battery on your Windows taskbar</title>
-<meta name="description" content="TrayMouse shows your wireless mouse battery right next to the Windows system tray. LAMZU, Logitech and Razer. One tiny .exe, no install, no data collected, open source.">
+<meta name="description" content="TrayMouse shows your wireless mouse battery right next to the Windows system tray. LAMZU, Logitech, Razer and Endgame Gear. One tiny .exe, no install, no data collected, open source.">
 <link rel="canonical" href="https://giannisbfmv.github.io/traymouse/">
 <meta name="google-site-verification" content="msgQ7EwebItjxnW0RMfv4fg0ujDL2aDPuT8nVnZW8-M">
 <meta name="theme-color" content="#131316">
@@ -458,7 +458,7 @@ footer a:hover{color:var(--text);text-decoration:underline}
       <article class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 21h8M10 13l2-2 2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Stays out of your way</h3><p>Hides automatically over fullscreen games and videos.</p></article>
       <article class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C10 4 5 9 5 17v3M5 17c8 0 13-4 15-13M9 13l4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Tiny</h3><p>One ~450 KB <code>.exe</code>, about 12 MB of RAM, nothing to install. Written in Rust.</p></article>
       <article class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Private by design</h3><p>No network code: no telemetry, no analytics, no update checks, no accounts.</p></article>
-      <article class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><h3>No vendor software</h3><p>Reads the battery straight from the receiver. LAMZU, Logitech and Razer.</p></article>
+      <article class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><h3>No vendor software</h3><p>Reads the battery straight from the receiver. LAMZU, Logitech, Razer and Endgame Gear.</p></article>
     </div>
   </div>
 </section>
@@ -488,7 +488,7 @@ footer a:hover{color:var(--text);text-decoration:underline}
   <div class="wrap">
     <div class="sec-head rv">
       <span class="kicker">supported mice</span>
-      <h2 id="h-mice">LAMZU, Logitech and Razer.</h2>
+      <h2 id="h-mice">LAMZU, Logitech, Razer and Endgame Gear.</h2>
       <p>Tested mice have been confirmed on real hardware. Untested ones are built from proven open-source protocol work and are waiting for a first report.</p>
     </div>
     <div class="rv">
@@ -502,11 +502,12 @@ footer a:hover{color:var(--text);text-decoration:underline}
         <tr><td><span class="brandtag">Logitech</span><br>G Pro X Superlight 2</td><td><span class="badge ut">Untested</span></td><td>HID++ 2.0 unified battery feature (<code>0x1004</code>), which reports a percentage directly.</td></tr>
         <tr><td><span class="brandtag">Razer</span><br>Viper V3 Pro</td><td><span class="badge ut">Untested</span></td><td>Razer's control protocol (battery <code>07 80</code>, charging <code>07 84</code>), wired or HyperSpeed dongle.</td></tr>
         <tr><td><span class="brandtag">Razer</span><br>DeathAdder V3 Pro</td><td><span class="badge ut">Untested</span></td><td>Same as the Viper V3 Pro.</td></tr>
+        <tr><td><span class="brandtag">Endgame Gear</span><br>XM2w 4k v2</td><td><span class="badge ut">Untested</span></td><td>Endgame Gear's 4K config report (<code>A1 B4</code>), 4K dongle or cable. XM2w 4k v1 and OP1w 4k use the same protocol.</td></tr>
       </tbody>
     </table>
     </div>
     <div class="note">
-      <div class="rv" style="--i:0"><p><b>How the untested mice were added.</b> They were written from the protocol work of <a href="https://github.com/pwr-Solaar/Solaar">Solaar</a> (Logitech) and <a href="https://github.com/openrazer/openrazer">OpenRazer</a> (Razer). Device IDs, commands and checksums come from their drivers, so they're not guesses, but nobody has run them on that exact mouse yet. Own one? <a href="https://github.com/giannisBFMV/traymouse/issues/new/choose">Tell me whether it works</a>: one quick report moves it to Tested.</p></div>
+      <div class="rv" style="--i:0"><p><b>How the untested mice were added.</b> They were written from the protocol work of <a href="https://github.com/pwr-Solaar/Solaar">Solaar</a> (Logitech), <a href="https://github.com/openrazer/openrazer">OpenRazer</a> (Razer), and <a href="https://github.com/johanneszab/vole">vole</a> and <a href="https://github.com/Janlhin/Endgame_Gear_Web_Configurator">Endgame_Gear_Web_Configurator</a> (Endgame Gear). Device IDs, commands and checksums come from their drivers, so they're not guesses, but nobody has run them on that exact mouse yet. Own one? <a href="https://github.com/giannisBFMV/traymouse/issues/new/choose">Tell me whether it works</a>: one quick report moves it to Tested.</p></div>
       <div class="rv" style="--i:1"><p><b>Other Logitech mice</b> on a Lightspeed receiver will often work too, since they speak the same protocol. If several supported mice are connected, TrayMouse shows the first one that's switched on.</p></div>
     </div>
   </div>

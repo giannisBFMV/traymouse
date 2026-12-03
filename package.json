@@ -1,7 +1,7 @@
 {
   "name": "traymouse",
-  "version": "1.0.4",
-  "description": "Your wireless mouse battery, right on the Windows taskbar. LAMZU, Logitech, Razer.",
+  "version": "1.0.5",
+  "description": "Your wireless mouse battery, right on the Windows taskbar. LAMZU, Logitech, Razer, Endgame Gear.",
   "bin": {
     "traymouse": "bin/traymouse.js"
   },

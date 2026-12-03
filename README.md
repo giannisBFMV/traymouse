@@ -15,7 +15,7 @@ No vendor software, no tray clutter, no surprises when your mouse dies mid-game.
 - 🎮 **Stays out of your way.** Hides automatically over fullscreen games and videos.
 - 🪶 **Tiny.** One ~450 KB `.exe`, about 12 MB of RAM, nothing to install.
 
-**What's new in v1.0.4:** TrayMouse has its own app icon. See the [changelog](CHANGELOG.md).
+**What's new in v1.0.5:** support for the Endgame Gear XM2w 4k v2 (and XM2w 4k v1, OP1w 4k). See the [changelog](CHANGELOG.md).
 
 ## Download
 
@@ -44,10 +44,11 @@ Running it again while TrayMouse is already up does nothing, so you never get tw
 | **Logitech G Pro X Superlight 2** | 🧪 Untested | HID++ 2.0 unified battery feature (`0x1004`), which reports a percentage directly. |
 | **Razer Viper V3 Pro** | 🧪 Untested | Razer's control protocol (battery `07 80`, charging `07 84`), wired or HyperSpeed dongle. |
 | **Razer DeathAdder V3 Pro** | 🧪 Untested | Same as the Viper V3 Pro. |
+| **Endgame Gear XM2w 4k v2** | 🧪 Untested | Endgame Gear's 4K config report (`A1 B4`, battery % in the reply), 4K dongle or cable. The XM2w 4k v1 and OP1w 4k (v1/v2) use the same protocol. |
 
 Other Logitech mice on a Lightspeed receiver will often work too, since they speak the same protocol.
 
-**How the untested mice were added:** they were written from the protocol work of two well-known open-source projects, [Solaar](https://github.com/pwr-Solaar/Solaar) for Logitech and [OpenRazer](https://github.com/openrazer/openrazer) for Razer. The device IDs, commands and checksums come from their drivers, so they're not guesses, but nobody has run them on that exact mouse yet. If you own one, please [tell me whether it works](../../issues/new/choose). One quick report moves it to ✅.
+**How the untested mice were added:** they were written from the protocol work of well-known open-source projects: [Solaar](https://github.com/pwr-Solaar/Solaar) for Logitech, [OpenRazer](https://github.com/openrazer/openrazer) for Razer, and the Endgame Gear 4K notes of [vole](https://github.com/johanneszab/vole) and [Endgame_Gear_Web_Configurator](https://github.com/Janlhin/Endgame_Gear_Web_Configurator). The device IDs, commands and checksums come from their drivers, so they're not guesses, but nobody has run them on that exact mouse yet. If you own one, please [tell me whether it works](../../issues/new/choose). One quick report moves it to ✅.
 
 If several supported mice are connected, TrayMouse shows the first one that's switched on.
 
