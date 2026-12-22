@@ -6,6 +6,7 @@
 #![windows_subsystem = "windows"]
 
 mod mice;
+mod picker;
 use mice::{read_battery, Battery};
 
 use ab_glyph::{Font, FontVec, PxScale, ScaleFont};
@@ -17,6 +18,7 @@ use windows_sys::Win32::{
     UI::{HiDpi::*, Input::KeyboardAndMouse::*, WindowsAndMessaging::*},
 };
 
+const FONT: &str = r"C:\Windows\Fonts\seguisb.ttf"; // Segoe UI Semibold, like tray text
 const COLOR: [f32; 3] = [150.0, 140.0, 255.0]; // default mouse colour: lavender
 const WHITE: [f32; 3] = [255.0; 3];
 const RED: [f32; 3] = [255.0, 70.0, 70.0];
@@ -370,20 +372,12 @@ fn parse_hex(s: &str) -> Option<[f32; 3]> {
     Some([(v >> 16) as f32, (v >> 8 & 0xFF) as f32, (v & 0xFF) as f32])
 }
 
-/// Windows' colour picker (swatches + custom colours). None if cancelled.
-fn pick_color(owner: HWND, current: [f32; 3]) -> Option<[f32; 3]> {
-    use windows_sys::Win32::UI::Controls::Dialogs::*;
-    let mut custom = [0u32; 16];
-    let mut cc: CHOOSECOLORW = unsafe { zeroed() };
-    cc.lStructSize = size_of::<CHOOSECOLORW>() as u32;
-    cc.hwndOwner = owner;
-    cc.rgbResult = current[0] as u32 | (current[1] as u32) << 8 | (current[2] as u32) << 16; // COLORREF is 0x00BBGGRR
-    cc.lpCustColors = custom.as_mut_ptr();
-    cc.Flags = CC_RGBINIT | CC_FULLOPEN | CC_ANYCOLOR;
-    (unsafe { ChooseColorW(&mut cc) } != 0).then(|| {
-        let c = cc.rgbResult;
-        [(c & 0xFF) as f32, (c >> 8 & 0xFF) as f32, (c >> 16 & 0xFF) as f32]
-    })
+/// Live preview while the picker is open.
+fn preview_color(c: [f32; 3]) {
+    with(|s| {
+        s.look.color = c;
+        s.draw();
+    });
 }
 
 unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
@@ -461,8 +455,8 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                     });
                 }
                 MENU_COLOR => {
-                    let current = with(|s| s.look.color).unwrap_or(COLOR);
-                    if let Some(c) = pick_color(hwnd, current) {
+                    let (current, scale) = with(|s| (s.look.color, s.look.scale)).unwrap_or((COLOR, 1.0));
+                    if let Some(c) = picker::pick(hwnd, current, scale, preview_color) {
                         let hex = format!("{:02x}{:02x}{:02x}", c[0] as u8, c[1] as u8, c[2] as u8);
                         let _ = std::fs::write(color_file(), hex);
                         with(|s| {
@@ -503,8 +497,7 @@ fn main() {
         let notify = FindWindowExW(tray, null_mut(), wide("TrayNotifyWnd").as_ptr(), null_mut());
         let bar = rect(tray);
 
-        let font_path = r"C:\Windows\Fonts\seguisb.ttf"; // Segoe UI Semibold, like tray text
-        let Ok(font) = std::fs::read(font_path).map_err(drop).and_then(|b| FontVec::try_from_vec(b).map_err(drop))
+        let Ok(font) = std::fs::read(FONT).map_err(drop).and_then(|b| FontVec::try_from_vec(b).map_err(drop))
         else {
             return;
         };

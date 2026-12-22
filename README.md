@@ -8,14 +8,14 @@ No vendor software, no tray clutter, no surprises when your mouse dies mid-game.
 </p>
 
 - 🔋 **Always visible.** A tiny mouse icon and the battery percentage, sitting right next to your tray.
-- 🎨 **Any color you like.** Right-click → *Mouse color…*
+- 🎨 **Any color you like.** Right-click → *Mouse color…* opens a color picker with live preview, an eyedropper and presets.
 - 🔴 **Low battery warning.** Below 25% the mouse and the number turn red.
 - ⚡ **Charging indicator.** Plug in the cable and you get a bolt plus the current level.
 - ❌ **Connection status.** A red ✕ when the receiver is unplugged or the mouse is off.
 - 🎮 **Stays out of your way.** Hides automatically over fullscreen games and videos.
 - 🪶 **Tiny.** One ~450 KB `.exe`, about 12 MB of RAM, nothing to install.
 
-**What's new in v1.0.6:** the LAMZU Maya S V2 (Orbital 8K dongle) now works. See the [changelog](CHANGELOG.md).
+**What's new in v1.0.7:** a new, modern mouse color picker with an eyedropper and live preview. See the [changelog](CHANGELOG.md).
 
 ## Download
 

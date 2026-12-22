@@ -29,7 +29,7 @@ dependencies = [
 
 [[package]]
 name = "traymouse"
-version = "1.0.6"
+version = "1.0.7"
 dependencies = [
  "ab_glyph",
  "windows-sys",

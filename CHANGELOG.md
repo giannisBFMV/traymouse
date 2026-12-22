@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.7
+
+**New: a modern color picker** 🎨
+
+- *Mouse color…* now opens TrayMouse's own dark color picker instead of the old Windows color dialog. It has a color square, a hue slider, R/G/B boxes, presets and an eyedropper.
+- The widget previews the color live while you pick. Cancel, Esc or clicking outside the picker brings the old color back.
+
 ## v1.0.6
 
 - **LAMZU Maya S V2** now works: its new Orbital 8K dongle uses a different USB vendor ID that TrayMouse didn't recognise. Tested on the real mouse.
