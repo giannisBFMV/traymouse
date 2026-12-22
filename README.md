@@ -15,7 +15,7 @@ No vendor software, no tray clutter, no surprises when your mouse dies mid-game.
 - 🎮 **Stays out of your way.** Hides automatically over fullscreen games and videos.
 - 🪶 **Tiny.** One ~450 KB `.exe`, about 12 MB of RAM, nothing to install.
 
-**What's new in v1.0.5:** support for the Endgame Gear XM2w 4k v2 (and XM2w 4k v1, OP1w 4k). See the [changelog](CHANGELOG.md).
+**What's new in v1.0.6:** the LAMZU Maya S V2 (Orbital 8K dongle) now works. See the [changelog](CHANGELOG.md).
 
 ## Download
 
@@ -39,6 +39,7 @@ Running it again while TrayMouse is already up does nothing, so you never get tw
 | Mouse | Status | How the battery is read |
 |---|---|---|
 | **LAMZU Maya X** (8K dongle) | ✅ Tested (receiver and cable)| The same request LAMZU's official web driver ([lamzu.net](https://www.lamzu.net)) sends to the dongle. |
+| **LAMZU Maya S V2** (Orbital 8K dongle) | ✅ Tested (receiver) | Same request as the Maya X; the Orbital 8K dongle just has a new USB vendor ID (`37B0`). |
 | **Logitech G Pro Wireless** | ✅ Tested (receiver and cable) | Logitech's HID++ 2.0 protocol, battery voltage feature (`0x1001`), converted to a percentage. |
 | **Logitech G Pro X Superlight** | 🧪 Untested | Same protocol and battery feature as the G Pro Wireless, so it's very likely to work. |
 | **Logitech G Pro X Superlight 2** | 🧪 Untested | HID++ 2.0 unified battery feature (`0x1004`), which reports a percentage directly. |

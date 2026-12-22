@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.6
+
+- **LAMZU Maya S V2** now works: its new Orbital 8K dongle uses a different USB vendor ID that TrayMouse didn't recognise. Tested on the real mouse.
+
 ## v1.0.5
 
 **New: Endgame Gear support** 🖱️

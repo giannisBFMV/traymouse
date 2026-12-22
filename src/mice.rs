@@ -27,11 +27,11 @@ pub fn read_battery() -> Option<Battery> {
     BRANDS.iter().find_map(|brand| for_each_hid(brand))
 }
 
-// ---------- LAMZU (Maya X 8K dongle, or the mouse on its cable) ----------
+// ---------- LAMZU (Maya X 8K dongle, Orbital 8K dongle of the Maya S V2, or the mouse on its cable) ----------
 
 fn lamzu(path: &str, wide: &[u16]) -> Option<Battery> {
-    if !path.contains("vid_373e&") {
-        return None; // any LAMZU device: the web app uses the same request wired and wireless
+    if !path.contains("vid_373e&") && !path.contains("vid_37b0&") {
+        return None; // any LAMZU device (37b0 = Orbital 8K dongle): same request wired and wireless
     }
     let dev = Hid::open(wide, false)?;
     let caps = dev.caps()?;
@@ -439,3 +439,4 @@ mod tests {
         assert_eq!(voltage_to_percent(3400), 0);
     }
 }
+

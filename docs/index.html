@@ -497,6 +497,7 @@ footer a:hover{color:var(--text);text-decoration:underline}
       <thead><tr><th scope="col">Mouse</th><th scope="col">Status</th><th scope="col">How the battery is read</th></tr></thead>
       <tbody>
         <tr><td><span class="brandtag">LAMZU</span><br>Maya X<small>8K dongle</small></td><td><span class="badge ok">Tested</span></td><td>The same request LAMZU's official web driver (<a href="https://www.lamzu.net">lamzu.net</a>) sends to the dongle.</td></tr>
+        <tr><td><span class="brandtag">LAMZU</span><br>Maya S V2<small>Orbital 8K dongle</small></td><td><span class="badge ok">Tested</span></td><td>Same request as the Maya X; the Orbital 8K dongle just has a new USB vendor ID.</td></tr>
         <tr><td><span class="brandtag">Logitech</span><br>G Pro Wireless</td><td><span class="badge ok">Tested</span><small>receiver and cable</small></td><td>Logitech's HID++ 2.0 protocol, battery voltage feature (<code>0x1001</code>), converted to a percentage.</td></tr>
         <tr><td><span class="brandtag">Logitech</span><br>G Pro X Superlight</td><td><span class="badge ut">Untested</span></td><td>Same protocol and battery feature as the G Pro Wireless, so it's very likely to work.</td></tr>
         <tr><td><span class="brandtag">Logitech</span><br>G Pro X Superlight 2</td><td><span class="badge ut">Untested</span></td><td>HID++ 2.0 unified battery feature (<code>0x1004</code>), which reports a percentage directly.</td></tr>
