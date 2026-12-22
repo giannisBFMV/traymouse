@@ -7,728 +7,251 @@
 <meta name="description" content="TrayMouse shows your wireless mouse battery right next to the Windows system tray. LAMZU, Logitech, Razer and Endgame Gear. One tiny .exe, no install, no data collected, open source.">
 <link rel="canonical" href="https://giannisbfmv.github.io/traymouse/">
 <meta name="google-site-verification" content="msgQ7EwebItjxnW0RMfv4fg0ujDL2aDPuT8nVnZW8-M">
-<meta name="theme-color" content="#131316">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#2437ff">
+<meta name="color-scheme" content="light">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TrayMouse">
 <meta property="og:title" content="TrayMouse: your wireless mouse battery, right on the Windows taskbar">
 <meta property="og:description" content="A tiny mouse icon and the battery percentage, next to your tray. No vendor software, no install, no data collected.">
 <meta property="og:url" content="https://giannisbfmv.github.io/traymouse/">
-<meta property="og:image" content="https://giannisbfmv.github.io/traymouse/states.png">
-<meta property="og:image:width" content="1608">
-<meta property="og:image:height" content="1350">
-<meta property="og:image:alt" content="Every TrayMouse widget state: battery level, custom colors, low battery, charging and disconnected">
+<meta property="og:image" content="https://giannisbfmv.github.io/traymouse/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Windows-style desktop with TrayMouse showing 87% next to the system tray">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TrayMouse: wireless mouse battery on your taskbar">
 <meta name="twitter:description" content="A tiny mouse icon and the battery percentage, next to your Windows tray. Open source, no data collected.">
-<meta name="twitter:image" content="https://giannisbfmv.github.io/traymouse/states.png">
+<meta name="twitter:image" content="https://giannisbfmv.github.io/traymouse/preview.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='8' y='3' width='16' height='26' rx='8' fill='none' stroke='%23968cff' stroke-width='3.2'/%3E%3Cpath d='M16 8v5' stroke='%23968cff' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&family=JetBrains+Mono&display=swap">
 <style>
-:root{
-  --bg:#131316;--bg2:#18181c;--card:#1c1c21;--card2:#24242a;--line:rgba(232,228,255,.08);--line2:rgba(232,228,255,.15);
-  --text:#eeecf8;--muted:#b4ada6;--dim:#8f8983;
-  --pink:#968cff;--peach:#b4abff;--cream:#d9d4ff;--grad:linear-gradient(95deg,#7c6cff,#968cff 55%,#d9d4ff);
-  --red:rgb(255,70,70);--mint:#7ee2b0;
-  --radius:18px;--max:1140px;
-  --font:'Inter Tight',ui-sans-serif,system-ui,'Segoe UI',sans-serif;--mono:'JetBrains Mono',ui-monospace,'Cascadia Code',Consolas,monospace;
-  color-scheme:dark;
-}
-*,*::before,*::after{box-sizing:border-box}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth;scroll-padding-top:80px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-img,svg{display:block;max-width:100%}
-a{color:var(--peach);text-decoration-thickness:1px;text-underline-offset:3px}
-a:hover{text-decoration-thickness:2px}
-:focus-visible{outline:2px solid var(--peach);outline-offset:3px;border-radius:6px}
-code,kbd{font-family:var(--mono);font-size:.88em}
-:not(pre)>code{background:var(--card2);border:1px solid var(--line);padding:.1em .4em;border-radius:6px;color:var(--cream)}
-kbd{border:1px solid var(--line2);border-bottom-width:2px;padding:.05em .4em;border-radius:5px;background:var(--card)}
-b,strong{color:var(--text);font-weight:600}
-.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
-.skip{position:absolute;left:-999px;top:8px;z-index:100;background:var(--peach);color:#131316;padding:8px 14px;border-radius:8px}
-.skip:focus{left:8px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-
-/* nav */
-.nav{position:sticky;top:0;z-index:50;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.nav .wrap{display:flex;align-items:center;gap:20px;height:64px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;color:var(--text);text-decoration:none;font-size:18px}
-.logo{width:28px;height:28px;border-radius:8px;background:var(--grad);display:grid;place-items:center;flex:none}
-.logo svg{width:10px;height:17px;color:#131316}
-.nav nav{margin-left:auto}
-.nav ul{display:flex;gap:2px;list-style:none;margin:0;padding:0}
-.nav ul a{display:block;color:var(--muted);text-decoration:none;font-size:14.5px;font-weight:500;padding:6px 11px;border-radius:8px}
-.nav ul a:hover{color:var(--text);background:var(--card2)}
-.gh{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--text);text-decoration:none;border:1px solid var(--line2);padding:7px 12px;border-radius:10px}
-.gh:hover{background:var(--card2)}
-.gh svg{width:16px;height:16px}
-@media (max-width:820px){.nav ul{display:none}.gh{margin-left:auto}}
-
-/* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 20px;border-radius:12px;font:600 15.5px var(--font);text-decoration:none;cursor:pointer;border:1px solid transparent;transition:transform .15s,background .15s,box-shadow .2s}
-.btn svg{width:18px;height:18px;flex:none}
-.btn-primary{background:var(--grad);color:#0f0c24;box-shadow:0 10px 34px -12px rgba(150,140,255,.55)}
-.btn-primary:hover{transform:translateY(-1px);box-shadow:0 14px 40px -12px rgba(150,140,255,.75)}
-.btn-ghost{background:var(--card);color:var(--text);border-color:var(--line2)}
-.btn-ghost:hover{background:var(--card2)}
-.ctas{display:flex;flex-wrap:wrap;gap:12px}
-.cmd{display:flex;align-items:center;min-height:52px;border:1px solid var(--line2);background:#0e0e11;border-radius:12px;font-family:var(--mono);font-size:15px;padding:0 6px 0 16px;gap:12px;max-width:100%;min-width:0}
-.cmd .p{color:var(--pink);user-select:none}
-.cmd code{white-space:nowrap;background:none;border:0;padding:0;color:var(--cream);overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0;font-size:1em}
-.copy{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font:500 13px var(--font);height:38px;padding:0 12px;border-radius:8px;cursor:pointer;flex:none}
-.copy:hover{color:var(--text)}
-.copy svg{width:15px;height:15px}
-.copy.ok{color:var(--mint)}
-
-/* hero */
-.hero{position:relative;padding:84px 0 64px;isolation:isolate}
-.hero::before{content:"";position:absolute;inset:-64px 0 0;z-index:-1;background:radial-gradient(40% 50% at 82% 18%,rgba(150,140,255,.16),transparent 70%),radial-gradient(40% 45% at 12% 8%,rgba(150,140,255,.12),transparent 70%),radial-gradient(rgba(232,228,255,.09) 1px,transparent 1.2px) 0 0/22px 22px;-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent)}
-.pill{display:inline-flex;align-items:center;gap:10px;font:500 13px var(--mono);color:var(--muted);border:1px solid var(--line2);background:color-mix(in srgb,var(--card) 70%,transparent);padding:5px 12px 5px 6px;border-radius:999px}
-.pill b{font-weight:600;color:#0f0c24;background:var(--grad);padding:1px 9px;border-radius:999px}
-h1{font-size:clamp(46px,9vw,112px);line-height:.95;letter-spacing:-.055em;font-weight:800;margin:24px 0 24px;max-width:12ch;text-wrap:balance}
-.lede{font-size:clamp(17px,2vw,20px);color:var(--muted);max-width:52ch;margin:0 0 36px;text-wrap:pretty}
-.lede b{font-weight:500}
-.hero-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px;align-items:start}
-@media (max-width:960px){.hero-grid{grid-template-columns:minmax(0,1fr)}}
-.fine{margin:14px 2px 0;font:400 13px var(--mono);color:var(--dim)}
-
-/* install tabs */
-.install{background:var(--card);border:1px solid var(--line2);border-radius:var(--radius);padding:8px;box-shadow:0 30px 80px -40px rgba(0,0,0,.8)}
-.tabs{display:none;gap:4px;padding:2px 2px 8px}
-.js .tabs{display:flex}
-.tab{flex:1;border:0;background:none;color:var(--muted);font:500 14px var(--mono);padding:9px 12px;border-radius:10px;cursor:pointer;transition:background .2s,color .2s}
-.tab:hover{color:var(--text)}
-.tab[aria-selected=true]{background:var(--card2);color:var(--text);box-shadow:inset 0 -2px 0 var(--pink)}
-.panel{padding:4px}
-.panel+.panel{margin-top:8px}
-.js .panel+.panel{margin-top:0}
-.panel p{margin:12px 4px 4px;font-size:14px;color:var(--dim)}
-.panel .btn{width:100%}
-
-/* taskbar mock */
-.stage{position:relative;min-width:0}
-.screen{position:relative;border-radius:var(--radius);padding:120px 0 0;background:radial-gradient(90% 110% at 70% 0%,#2d2a44,#1d1a1f 55%,#121215);border:1px solid var(--line2);box-shadow:0 40px 100px -30px rgba(0,0,0,.75);overflow:hidden}
-.screen::before{content:"";position:absolute;width:380px;height:380px;right:-60px;top:-200px;background:radial-gradient(closest-side,rgba(150,140,255,.3),transparent);filter:blur(8px)}
-.js .screen{animation:float 7s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-5px)}}
-.taskbar{position:relative;display:flex;align-items:center;height:64px;padding:0 14px;background:rgba(28,28,34,.9);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.07);color:#fff}
-.apps{position:absolute;left:30%;translate:-50% 0;display:flex;gap:10px}
-.apps i{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.1)}
-.apps i:first-child{background:linear-gradient(135deg,#7c6cff,#d9d4ff)}
-@media (max-width:1100px){.apps{display:none}}
-.tray{margin-left:auto;display:flex;align-items:center;gap:6px;position:relative;z-index:1}
-.tray .ic{width:18px;height:18px;opacity:.85;color:#fff}
-.clock{font:400 13px/1.25 'Segoe UI',var(--font);text-align:right;margin-left:8px;opacity:.95}
-.widget{--m:rgb(150,140,255);display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 10px;border-radius:8px;font:600 20px/1 'Segoe UI Variable','Segoe UI',system-ui,sans-serif;color:#fff;font-variant-numeric:tabular-nums;margin-right:8px;transition:background .2s}
-.widget:hover{background:rgba(255,255,255,.06)}
-.widget .ms{width:15px;height:26px;color:var(--m);transition:color .35s}
-.widget .bolt{width:11px;height:17px;display:none}
-.widget .x{width:15px;height:15px;color:var(--red);display:none}
-.widget.low{--m:var(--red);color:var(--red)}
-.widget.low .ms{color:var(--red)}
-.widget.chg .bolt{display:block}
-.widget.chg .pct{font-size:16px}
-.widget.off .x{display:block}
-.widget.off .pct{display:none}
-.caption{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:8px}
-.chip{font:500 13px var(--font);color:var(--muted);background:var(--card);border:1px solid var(--line2);padding:7px 12px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:color .2s,border-color .2s,background .2s}
-.chip:hover{color:var(--text)}
-.chip[aria-pressed=true]{color:var(--text);border-color:var(--peach);background:rgba(150,140,255,.1)}
-.chip .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
-
-/* sections */
-section{padding:96px 0}
-.sec-head{max-width:680px;margin-bottom:44px}
-.kicker{font:500 13px var(--mono);color:var(--pink)}
-.kicker::before{content:"// "}
-h2{font-size:clamp(34px,5.2vw,58px);line-height:1;letter-spacing:-.045em;font-weight:800;margin:12px 0 16px;text-wrap:balance}
-.sec-head p{color:var(--muted);font-size:17.5px;margin:0;text-wrap:pretty}
-h3{font-size:17px;font-weight:700;letter-spacing:-.02em;margin:0 0 6px}
-.alt{background:var(--bg2);border-block:1px solid var(--line)}
-
-/* benchmark bars */
-.bench{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 28px}
-.row{display:grid;grid-template-columns:200px minmax(0,1fr) 120px;gap:8px 24px;align-items:center;padding:20px 0;border-bottom:1px solid var(--line)}
-.row:last-child{border-bottom:0}
-.row h3{margin:0;font-size:16px}
-.row small{display:block;color:var(--dim);font:400 12.5px var(--mono);margin-top:2px}
-.track{position:relative;height:30px;border-radius:8px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10%),#141417;border:1px solid var(--line);overflow:hidden}
-.fill{position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--grad);border-radius:7px;transform-origin:left;transition:transform 1.3s cubic-bezier(.2,.8,.2,1) .15s}
-.fill.zero{width:6px;background:var(--pink);box-shadow:0 0 14px 2px rgba(150,140,255,.55)}
-.js .row.rv .fill{transform:scaleX(0)}
-.js .row.rv.in .fill{transform:none}
-.js .row.in .fill.poll{animation:poll 5s linear infinite}
-@keyframes poll{from{transform:scaleX(0)}}
-.axis{display:flex;justify-content:space-between;font:400 11.5px var(--mono);color:var(--dim);margin-top:6px}
-.val{font:700 26px/1 var(--font);letter-spacing:-.03em;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.val span{font-size:15px;color:var(--muted);font-weight:500;margin-left:3px}
-.bench-note{margin:16px 4px 0;font:400 13px var(--mono);color:var(--dim)}
-@media (max-width:760px){
-  .bench{padding:8px 18px}
-  .row{grid-template-columns:minmax(0,1fr) auto}
-  .row .bar{grid-column:1/-1;grid-row:2}
-  .val{font-size:22px}
-}
-
-/* features */
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-.card{background:var(--card);padding:24px;transition:background .25s}
-.card:hover{background:#202026}
-.card p{margin:0;color:var(--muted);font-size:15px}
-@media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card:last-child{grid-column:1/-1}}
-@media (max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
-.ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(150,140,255,.1);color:var(--peach);margin-bottom:16px;border:1px solid rgba(150,140,255,.18)}
-.ico svg{width:18px;height:18px}
-.ico.r{color:var(--red);background:rgba(255,70,70,.1);border-color:rgba(255,70,70,.22)}
-
-/* states */
-.states{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
-.state{grid-column:span 2;min-width:0;margin:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;transition:border-color .25s}
-.state:hover{border-color:var(--line2)}
-.state.wide{grid-column:span 3}
-@media (max-width:900px){.states{grid-template-columns:repeat(2,minmax(0,1fr))}.state,.state.wide{grid-column:auto}.state:last-child{grid-column:1/-1}}
-@media (max-width:560px){.states{grid-template-columns:minmax(0,1fr)}}
-.state .pct{transition:opacity .3s}
-.state .widget.fade .pct{opacity:0}
-.state .widget .bolt{color:#fff}
-.dots{margin-left:auto;display:flex;gap:8px;padding-right:4px}
-.dots i{width:8px;height:8px;border-radius:50%;background:var(--c);opacity:.3;transition:opacity .35s,transform .35s,box-shadow .35s}
-.dots i.on{opacity:1;transform:scale(1.25);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
-.js [data-story=low] .widget.low{animation:pulse 1.3s ease-out 2}
-.js .state .widget.off .x{animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
-.js .state .widget.chg .bolt{animation:flash .7s ease-out}
-@keyframes pulse{35%{filter:drop-shadow(0 0 7px rgba(255,70,70,.75))}}
-@keyframes pop{from{opacity:0;transform:scale(.3)}}
-@keyframes flash{from{opacity:0;transform:scale(.5)}40%{opacity:1;filter:drop-shadow(0 0 6px #fff)}}
-.state .tb{background:#1c1c22;border-radius:10px;height:64px;display:flex;align-items:center;gap:6px;padding:0 12px;margin-bottom:16px;overflow:hidden;flex-wrap:wrap;border:1px solid rgba(255,255,255,.07)}
-.state .widget{margin:0;padding:0 6px;font-size:18px}
-.state .widget .ms{width:13px;height:23px}
-.state p{margin:0;color:var(--muted);font-size:15px}
-.demo{margin:32px auto 0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px;max-width:780px}
-.demo img{width:100%;height:auto;border-radius:10px;background:#1c1c22}
-.demo figcaption{color:var(--dim);font:400 13px var(--mono);text-align:center;padding:10px 4px 2px}
-
-/* table */
-.tbl{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:15px}
-.tbl th,.tbl td{text-align:left;padding:16px 20px;border-bottom:1px solid var(--line);vertical-align:top}
-.tbl thead th{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);background:var(--card2)}
-.tbl tbody tr:hover{background:#202026}
-.tbl tr:last-child td{border-bottom:0}
-.tbl td:first-child{font-weight:700;white-space:nowrap;letter-spacing:-.01em}
-.tbl td small{display:block;font-weight:400;color:var(--dim);font-size:13px}
-.tbl td:last-child{color:var(--muted)}
-.brandtag{display:inline-block;font:500 11.5px var(--mono);color:var(--dim);letter-spacing:.05em;text-transform:uppercase}
-.badge{display:inline-flex;align-items:center;gap:6px;font:500 12.5px var(--mono);padding:3px 10px;border-radius:999px;white-space:nowrap;border:1px solid}
-.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.ok{color:var(--mint);background:rgba(126,226,176,.08);border-color:rgba(126,226,176,.25)}
-.ut{color:#fbbf24;background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.25)}
-@media (max-width:720px){
-  .tbl thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .tbl,.tbl tbody,.tbl tr,.tbl td{display:block}
-  .tbl tr{padding:16px 18px;border-bottom:1px solid var(--line)}
-  .tbl tr:last-child{border-bottom:0}
-  .tbl td{padding:0;border:0}
-  .tbl td:first-child{white-space:normal}
-  .tbl td+td{margin-top:8px}
-}
-.note{margin-top:16px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
-.note>div{border:1px dashed var(--line2);border-radius:var(--radius);padding:20px 22px;color:var(--muted);font-size:15px}
-.note p{margin:0}
-
-/* install */
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
-.step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;display:flex;flex-direction:column;gap:14px;min-width:0}
-.step p{margin:0;color:var(--muted);font-size:15.5px}
-.num{display:flex;align-items:center;gap:10px;font:500 12.5px var(--mono);color:var(--dim);letter-spacing:.04em}
-.num b{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--grad);color:#0f0c24;font-weight:700}
-.step .btn{align-self:flex-start}
-.callout{margin-top:16px;display:flex;gap:14px;align-items:flex-start;background:rgba(150,140,255,.06);border:1px solid rgba(150,140,255,.22);border-radius:var(--radius);padding:18px 20px;font-size:15px;color:var(--muted)}
-.callout svg{width:20px;height:20px;flex:none;color:var(--peach);margin-top:2px}
-.callout p{margin:0}
-.usage{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media (max-width:860px){.usage{grid-template-columns:1fr}}
-.menu{background:#202027;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:6px;max-width:300px;box-shadow:0 20px 50px -20px rgba(0,0,0,.6);color:#f2f2f2;font:400 14px 'Segoe UI',var(--font)}
-.menu div{padding:8px 12px;border-radius:6px}
-.menu div:hover{background:rgba(255,255,255,.08)}
-.menu hr{border:0;border-top:1px solid rgba(255,255,255,.1);margin:4px 2px}
-.list{margin:0;padding:0;list-style:none;display:grid;gap:12px}
-.list li{display:grid;grid-template-columns:auto 1fr;gap:12px;color:var(--muted);font-size:15.5px}
-.list svg{width:18px;height:18px;color:var(--pink);margin-top:3px}
-
-/* privacy */
-.split{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center}
-@media (max-width:860px){.split{grid-template-columns:1fr;gap:32px}}
-.split p{color:var(--muted)}
-.zeros{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.zeros div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
-.zeros b{display:block;font-size:44px;line-height:1;letter-spacing:-.05em;font-weight:800;margin-bottom:6px}
-.zeros span{font:400 13px var(--mono);color:var(--muted)}
-
-/* cta + maker */
-.cta,.maker{position:relative;overflow:hidden;text-align:center;border-radius:24px;padding:64px 24px;border:1px solid var(--line2);background:radial-gradient(70% 110% at 50% 0%,rgba(150,140,255,.14),transparent 70%),var(--card)}
-.cta p,.maker p{color:var(--muted);max-width:54ch;margin:0 auto 28px;font-size:17px}
-.cta .ctas,.maker .ctas{justify-content:center}
-.maker{padding:52px 32px;background:radial-gradient(70% 110% at 50% 0%,rgba(150,140,255,.12),transparent 70%),var(--card)}
-.maker img{display:block;width:100%;max-width:640px;height:auto;margin:0 auto 28px;border-radius:12px;background:#1c1c22}
-.maker .cmd{min-width:min(100%,300px)}
-
-/* faq */
-.faq{max-width:820px;display:grid;gap:10px}
-.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;transition:border-color .2s}
-.faq details[open]{border-color:var(--line2)}
-.faq summary{cursor:pointer;list-style:none;padding:18px 52px 18px 22px;font-weight:600;position:relative;letter-spacing:-.01em}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";position:absolute;right:20px;top:50%;translate:0 -50%;font:500 22px/1 var(--mono);color:var(--pink);transition:rotate .25s}
-.faq details[open] summary::after{rotate:45deg}
-.faq details>div{padding:0 22px 20px;color:var(--muted);font-size:15.5px}
-.faq details>div p{margin:0}
-
-footer{border-top:1px solid var(--line);padding:40px 0 48px;color:var(--dim);font-size:14px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
-footer nav{display:flex;flex-wrap:wrap;gap:6px 20px;font-family:var(--mono);font-size:13px}
-footer a{color:var(--muted);text-decoration:none}
-footer a:hover{color:var(--text);text-decoration:underline}
-
-/* reveal (only hides content once JS is confirmed running) */
-.js .rv{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0) * 70ms)}
-.js .rv.in{opacity:1;transform:none}
-.js .hero .rv{animation:up .8s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 90ms);opacity:1;transform:none;transition:none}
-@keyframes up{from{opacity:0;transform:translateY(16px)}}
-
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{animation:none!important;transition:none!important}
-  .js .rv{opacity:1;transform:none}
-}
-@media (max-width:480px){
-  .wrap{padding:0 16px}
-  section{padding:72px 0}
-  .hero{padding:48px 0 48px}
-  .ctas>*{width:100%}
-  .screen{padding-top:72px;border-radius:14px}
-  .taskbar{padding:0 8px;height:56px}
-  .widget{font-size:17px;padding:0 6px;margin-right:2px}
-  .widget .ms{width:13px;height:22px}
-  .tray .ic:nth-of-type(n+3){display:none}
-  .clock{font-size:12px;margin-left:4px}
-  .zeros b{font-size:34px}
-  .cta,.maker{padding:40px 18px}
-  .cmd{font-size:14px;padding-left:12px;gap:8px}
-}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}body{margin:0;overflow-x:clip}p,h1,h2,h3{margin:0}a{color:inherit;text-underline-offset:3px}button,input{font:inherit;color:inherit}button{cursor:pointer}ul{margin:0;padding-left:18px;display:grid;gap:10px}code{font-family:"JetBrains Mono",Consolas,monospace;font-size:.88em;overflow-wrap:anywhere}canvas[data-pet]{image-rendering:pixelated;display:block;aspect-ratio:32/26}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.term{display:flex;align-items:center;width:min(100%,400px)}.term code{flex:1;font-size:16px;white-space:nowrap;overflow:auto}.term button{min-height:44px;border:0;font-weight:700;padding:8px 18px}.links{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}.btn{display:inline-block}
+.mice{width:100%;border-collapse:collapse;text-align:left}.mice td,.mice th{padding:16px 18px 16px 0;vertical-align:top}.mice i{font-style:normal;font-weight:700}.mice td:first-child b{display:block}
+@media(max-width:760px){.mice thead{display:none}.mice tr{display:grid;padding-block:14px;gap:4px}.mice td{padding:0;border:0!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+:root{--c:#968cff;--ink:#14162b;--blue:#2437ff;color-scheme:light}
+html{scroll-padding-top:30px}body{color:var(--ink);background:#2437ff;font:16px/1.55 Geist,"Segoe UI",system-ui,sans-serif;padding-bottom:56px}
+h1,h2,h3{font-weight:700;letter-spacing:-.045em;line-height:1;text-wrap:balance}h1{font-size:clamp(46px,7.200vw,112px);color:#fff}h2{font-size:clamp(32px,4.200vw,62px)}h3{font-size:22px;letter-spacing:-.02em}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
+#wall{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+main{max-width:1320px;margin:auto;padding:0 max(14px,3vw) 90px;display:grid;grid-template-columns:repeat(12,1fr);gap:26px}
+.hero{grid-column:1/-1;min-height:calc(100svh - 80px);display:grid;grid-template-columns:1.25fr 1fr;gap:4vw;align-items:center;color:#fff}.hero>div:first-child{display:grid;gap:22px}.hero p{font-size:20px;max-width:30em}
+.win{background:#fff;border-radius:14px;box-shadow:0 30px 60px -18px #0a0f4a99,0 0 0 1px #14162b26;color:var(--ink);overflow:hidden;position:relative}.win>header{display:flex;align-items:center;gap:10px;height:44px;padding-left:16px;font-size:14px;font-weight:600;background:#eceefb;touch-action:pan-y;user-select:none}.wb{margin-left:auto;display:flex;height:100%}.wb button{width:46px;border:0;background:none;display:grid;place-items:center;padding:0}.wb button:hover{background:#14162b1f}.pv .wb button:hover,.trm .wb button:hover{background:#ffffff2b}.wb button:last-child:hover{background:#d92c3c!important;color:#fff}.wb button:focus-visible{outline-offset:-4px;box-shadow:none;outline-color:currentColor}.wb svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.300}
+.win.away{display:none}.win.going{transition:transform .22s ease-in,opacity .22s;transform:translateY(60vh) scale(.3)!important;opacity:0;pointer-events:none}
+.win.max{position:fixed;inset:0 0 56px;z-index:19!important;border-radius:0;overflow:auto;transform:none!important;overscroll-behavior:contain}.win.max>header{position:sticky;top:0;z-index:3}.win.max .game,.win.max .fs:not(.full){height:calc(100vh - 100px)}
+.new{font-size:17px!important}.touch{display:none}@media(hover:none){#menu button{min-height:44px}.touch{display:inline}.point{display:none}}
+.skip:focus{left:14px;top:14px;z-index:70;background:#fff;color:var(--ink);padding:12px 18px;border-radius:9px}
+#back{display:none;align-self:center;border:0;background:#ffffff26;color:#fff;border-radius:7px;min-height:44px;padding:0 14px;font-size:14px;position:absolute;left:var(--nx,8px)}#back.on{display:block}#back:hover{background:#ffffff40}
+.win>div{padding:clamp(20px,2.800vw,40px);display:grid;gap:18px;align-content:start}
+@media(hover:hover) and (min-width:861px){.win>header{cursor:grab}.win>header:active{cursor:grabbing}}
+.trm{background:#12131f;color:#e6e8ff;font:15px/1.8 "JetBrains Mono",Consolas,monospace}.trm>header{background:#23253a}.trm pre{margin:0;font:inherit;white-space:pre-wrap;min-height:9em}.trm pre b{color:var(--c)}
+.term{background:#14162b;color:#fff;border-radius:10px;padding:6px 6px 6px 16px}.term button{background:#fff;color:var(--ink);border-radius:7px}.trm .term{background:#2a2d47}
+.btn{background:var(--blue);color:#fff;text-decoration:none;font-weight:600;border-radius:9px;padding:12px 20px;border:0;min-height:44px}.hero .btn{background:#fff;color:var(--ink)}
+.s12{grid-column:span 12}.s7{grid-column:span 7}.s5{grid-column:span 5}.s6{grid-column:span 6}.s4{grid-column:span 4}.s8{grid-column:span 8}
+.stl{display:grid;gap:8px}.stl button{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:16px;border:0;background:#f1f3fc;border-radius:10px;padding:10px;text-align:left}.stl button:hover{background:#e0e4fb}.stl [aria-pressed=true]{background:var(--ink)!important;color:#fff}.stl .chip{background:#202022;border-radius:7px;padding:13px;display:flex;justify-content:center}.stl .w{font-size:19px}.stl b{display:block}
+.sw{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.sw button,.sw label{border:0;background:var(--s);border-radius:12px;min-height:84px;font-weight:600;padding:12px;display:flex;align-items:end;color:#14162b}.sw [aria-checked=true]{box-shadow:inset 0 0 0 4px var(--ink)}.sw label{background:conic-gradient(#ff6ec8,#ffc43c,#50e696,#40c8ff,#968cff,#ff6ec8);position:relative;cursor:pointer}.sw input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.game{padding:0!important;display:block!important}.fs{position:relative;height:440px;background:#0b0d1d;overflow:hidden;color:#fff}.fs canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:manipulation}.fs .g{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px;background:#0b0d1dcc}.fs .g[hidden]{display:none}.fs .g p{max-width:30em}.fs .sc{position:absolute;left:18px;top:14px;font-weight:700;font-size:20px;pointer-events:none}.fs .ex{position:absolute;right:14px;top:10px;background:#ffffff26;border:0;border-radius:8px;min-height:44px;padding:8px 16px;font-weight:600}.fs .ex[hidden]{display:none}
+.fs.full{position:fixed;inset:0;height:auto;z-index:50}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}.facts b{display:block;font-size:clamp(44px,6vw,92px);line-height:1;letter-spacing:-.06em}.facts p{font-weight:600}
+.mice td{border-top:1px solid #d9dcf0}.mice td:first-child b{font-size:18px}.mice i{background:#e4e6f3;border-radius:6px;padding:3px 10px;display:inline-block}.mice i.ok{background:#c9f7da;color:#0a4a26}.two{display:grid;grid-template-columns:1fr 1fr;gap:24px 40px}
+.pv{background:var(--ink);color:#fff}.pv>header{background:#2a2d4a}.rq{background:#ffd84a}.rq>header{background:#f3c62a}.rq .btn{background:var(--ink)}
+details{border-top:1px solid #cfd3ea}summary{font-weight:600;font-size:18px;padding:15px 0;cursor:pointer}details p{padding-bottom:18px;max-width:46em}
+.pt>div{grid-template-columns:1.1fr 1fr;align-items:center}.pt>div>div{display:grid;gap:16px}.pt{background:#ffe3d2}.pt>header{background:#f7cdb5}.pt canvas{width:100%;max-width:360px;margin:auto}
+footer{color:#fff;background:var(--ink);padding:26px max(14px,3vw) 34px;display:flex;flex-wrap:wrap;gap:14px 40px;justify-content:space-between}footer nav{display:flex;flex-wrap:wrap;gap:20px}
+/* the widget, in the app's own proportions: 16px mouse, 14px text, 11px text beside the bolt */
+.w{--mc:#968cff;display:inline-flex;align-items:center;font:600 14px/1 "Segoe UI",system-ui,sans-serif;color:#fff;white-space:nowrap}.w svg{flex:none;overflow:visible}
+.w .m{width:.714em;height:1.143em;margin-right:.43em;fill:none;stroke:var(--mc);stroke-width:1.500;stroke-linecap:round;transition:stroke .25s}.w .z{width:.5em;height:.786em;margin-right:.14em;fill:#fff;display:none}.w .x{width:.571em;height:.571em;stroke:#ff4646;stroke-width:2;display:none}
+.w.low .m{stroke:#ff4646}.w.low b{color:#ff4646}.w.chg .z{display:block}.w.chg b{font-size:.786em}.w.off b{display:none}.w.off .x{display:block}.w b{font-weight:600}
+.bar{background:#202022;color:#ebebeb;font:12px/1.35 "Segoe UI",system-ui,sans-serif;display:flex;align-items:center;justify-content:flex-end;gap:12px;border-top:1px solid #36363a;height:48px;padding:0 14px}.bar>svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}.clk{white-space:pre;text-align:right}
+#task{background:#202022fa;position:fixed;inset:auto 0 0;z-index:20;height:56px;font-size:12px;padding:0 14px 0 8px;transition:translate .35s}#task.hide{translate:0 110%}
+#task nav{display:flex;gap:2px;position:absolute;left:8px}#task nav a{display:grid;place-items:center;height:44px;padding:0 13px;border-radius:7px;text-decoration:none;font-size:14px;color:#fff;position:relative}#task nav a:hover{background:#ffffff1f}#task nav a.on::after{content:"";position:absolute;bottom:2px;width:18px;height:3px;border-radius:3px;background:var(--c)}#task nav a:first-child{font-weight:700}
+#wid{position:absolute;left:0;top:4px;height:48px;padding:0 9px;border:0;border-radius:7px;background:none;touch-action:none;cursor:grab;display:flex;align-items:center;z-index:2}#wid:hover{background:#ffffff1a}#wid .w{font-size:19px}#wid.move{transition:transform .3s cubic-bezier(.2,.9,.3,1.200)}
+#tray{display:flex;align-items:center;gap:12px}#tray svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
+#menu{position:fixed;z-index:60;width:212px;background:#2b2b2f;color:#fff;border:1px solid #4a4a50;border-radius:9px;padding:5px;font:14px "Segoe UI",system-ui,sans-serif;box-shadow:0 14px 34px #0009}#menu button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:5px;padding:9px 12px}#menu button:hover,#menu button:focus-visible{background:#ffffff24;outline:0;box-shadow:none}#menu hr{border:0;border-top:1px solid #4a4a50;margin:4px}
+#toast{position:fixed;right:16px;bottom:70px;z-index:40;background:#2b2b2f;color:#fff;border:1px solid #4a4a50;border-radius:10px;padding:14px 18px;max-width:300px;opacity:0;translate:0 14px;transition:opacity .25s,translate .25s;pointer-events:none}#toast.on{opacity:1;translate:0 0}
+.skip{position:absolute;left:-999px}
+@media(max-width:1060px){#task nav a:nth-child(n+4){display:none}}
+@media(max-width:860px){.hero{grid-template-columns:1fr;padding-block:40px 20px}main>*{grid-column:1/-1!important}.two,.pt>div{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}#task nav a:nth-child(n+2){display:none}#tray>svg,#tray>span:not(.clk){display:none}.stl button{grid-template-columns:100px 1fr}.game .fs{height:380px}}
+@media(prefers-reduced-motion:reduce){#task,#wid.move,#toast{transition:none}}
 </style>
 </head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="m" viewBox="0 0 14 24"><rect x="1.4" y="1.4" width="11.2" height="21.2" rx="5.6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M7 5.2v3.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
-  <symbol id="b" viewBox="0 0 11 17"><path d="M7 0 0 9.8h4.4L3.4 17 11 6.6H6.4z" fill="currentColor"/></symbol>
-  <symbol id="x" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
-  <symbol id="gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></symbol>
-  <symbol id="dl" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="cp" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v7a3 3 0 0 0 3 3h2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
-  <symbol id="ck" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-</svg>
-
-<header class="nav">
-  <div class="wrap">
-    <a class="brand" href="#top" aria-label="TrayMouse home"><span class="logo" aria-hidden="true"><svg><use href="#m"/></svg></span>TrayMouse</a>
-    <nav aria-label="Sections">
-      <ul>
-        <li><a href="#numbers">Numbers</a></li>
-        <li><a href="#features">Features</a></li>
-        <li><a href="#states">States</a></li>
-        <li><a href="#mice">Mice</a></li>
-        <li><a href="#install">Install</a></li>
-        <li><a href="#faq">FAQ</a></li>
-      </ul>
-    </nav>
-    <a class="gh" href="https://github.com/giannisBFMV/traymouse"><svg aria-hidden="true"><use href="#gh"/></svg>GitHub</a>
-  </div>
-</header>
-
-<main id="main">
-<section class="hero" id="top" aria-labelledby="h-hero">
-  <div class="wrap">
-    <span class="pill rv" style="--i:0"><b>Windows</b>free &amp; open source &middot; MIT</span>
-    <h1 id="h-hero" class="rv" style="--i:1">Mouse battery, <span class="grad">on&nbsp;the&nbsp;taskbar.</span></h1>
-    <p class="lede rv" style="--i:2">TrayMouse puts a tiny mouse icon and the battery percentage next to your system tray. <b>No vendor software, no tray clutter, no surprises</b> when your mouse dies mid-game.</p>
-
-    <div class="hero-grid">
-      <div class="rv" style="--i:3">
-        <div class="install">
-          <div class="tabs" role="tablist" aria-label="Install method">
-            <button class="tab" type="button" role="tab" id="t-npx" aria-controls="p-npx" aria-selected="true">npx traymouse</button>
-            <button class="tab" type="button" role="tab" id="t-exe" aria-controls="p-exe" aria-selected="false" tabindex="-1">Download .exe</button>
-          </div>
-          <div class="panel" id="p-npx" role="tabpanel" aria-labelledby="t-npx">
-            <div class="cmd"><span class="p" aria-hidden="true">&gt;</span><code>npx traymouse</code><button class="copy" type="button" data-copy="npx traymouse"><svg aria-hidden="true"><use href="#cp"/></svg><span>Copy</span></button></div>
-            <p>Needs Node.js. Run it again and nothing happens, so you never get two.</p>
-          </div>
-          <div class="panel" id="p-exe" role="tabpanel" aria-labelledby="t-exe">
-            <a class="btn btn-primary" href="https://github.com/giannisBFMV/traymouse/releases/latest"><svg aria-hidden="true"><use href="#dl"/></svg>Download traymouse.exe</a>
-            <p>Grab it from the latest release and double-click. That's it.</p>
-          </div>
-        </div>
-        <p class="fine">~450 KB .exe &middot; ~12 MB RAM &middot; nothing to install</p>
-      </div>
-
-      <div class="stage rv" style="--i:4">
-        <div class="screen" role="img" aria-label="Animated mock of the Windows taskbar showing the TrayMouse widget next to the system tray, cycling through its states">
-          <div class="taskbar" aria-hidden="true">
-            <div class="apps"><i></i><i></i><i></i><i></i></div>
-            <div class="tray">
-              <span class="widget" id="live"><svg class="ms"><use href="#m"/></svg><svg class="bolt"><use href="#b"/></svg><span class="pct">87%</span><svg class="x"><use href="#x"/></svg></span>
-              <svg class="ic" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <svg class="ic" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="19.3" r="1.3" fill="currentColor"/></svg>
-              <svg class="ic" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-              <div class="clock">4:51 PM<br>11/17/2026</div>
-            </div>
-          </div>
-        </div>
-        <div class="caption" id="chips" hidden>
-          <button class="chip" type="button" data-to="0" aria-pressed="true"><span class="dot" style="color:rgb(150,140,255)"></span>Battery level</button>
-          <button class="chip" type="button" data-to="1" aria-pressed="false"><span class="dot" style="color:#38bdf8"></span>Any color</button>
-          <button class="chip" type="button" data-to="5" aria-pressed="false"><span class="dot" style="color:rgb(255,70,70)"></span>Low battery</button>
-          <button class="chip" type="button" data-to="6" aria-pressed="false"><span class="dot" style="color:#fbbf24"></span>Charging</button>
-          <button class="chip" type="button" data-to="7" aria-pressed="false"><span class="dot" style="color:#b4ada6"></span>Disconnected</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="numbers" class="alt" aria-labelledby="h-num">
-  <div class="wrap">
-    <div class="sec-head rv">
-      <span class="kicker">by the numbers</span>
-      <h2 id="h-num">Small on purpose.</h2>
-      <p>One Rust <code>.exe</code> that reads the battery straight from your receiver, and does nothing else.</p>
-    </div>
-    <div class="bench">
-      <div class="row rv">
-        <div><h3>Download size</h3><small>one .exe</small></div>
-        <div class="bar"><div class="track"><div class="fill" style="--w:45%"></div></div><div class="axis" aria-hidden="true"><span>0</span><span>1 MB</span></div></div>
-        <div class="val">~<b data-n="450">450</b><span>KB</span></div>
-      </div>
-      <div class="row rv">
-        <div><h3>Memory</h3><small>while running</small></div>
-        <div class="bar"><div class="track"><div class="fill" style="--w:12%"></div></div><div class="axis" aria-hidden="true"><span>0</span><span>100 MB</span></div></div>
-        <div class="val">~<b data-n="12">12</b><span>MB</span></div>
-      </div>
-      <div class="row rv">
-        <div><h3>Network requests</h3><small>no network code at all</small></div>
-        <div class="bar"><div class="track"><div class="fill zero"></div></div><div class="axis" aria-hidden="true"><span>0</span><span>none, ever</span></div></div>
-        <div class="val"><b>0</b></div>
-      </div>
-      <div class="row rv">
-        <div><h3>Battery check</h3><small>reads the receiver</small></div>
-        <div class="bar"><div class="track"><div class="fill poll" style="--w:100%"></div></div><div class="axis" aria-hidden="true"><span>0 s</span><span>5 s</span></div></div>
-        <div class="val">every <b>5</b><span>s</span></div>
-      </div>
-      <div class="row rv">
-        <div><h3>Install steps</h3><small>no installer</small></div>
-        <div class="bar"><div class="track"><div class="fill zero"></div></div><div class="axis" aria-hidden="true"><span>0</span><span>just run it</span></div></div>
-        <div class="val"><b>0</b></div>
-      </div>
-    </div>
-    <p class="bench-note rv">Figures from the project README. Each bar shows its own scale.</p>
-  </div>
-</section>
-
-<section id="features" aria-labelledby="h-feat">
-  <div class="wrap">
-    <div class="sec-head rv">
-      <span class="kicker">features</span>
-      <h2 id="h-feat">Small enough to forget. Useful every day.</h2>
-      <p>It looks like a native tray icon, follows the edge of the tray and stays out of your way.</p>
-    </div>
-    <div class="grid rv">
-      <article class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="16" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M21 10.5v3M6 10v4M9 10v4M12 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><h3>Always visible</h3><p>A tiny mouse icon and the battery percentage, right next to your tray.</p></article>
-      <article class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.7-1.6-2.1-1.6-3.5 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4c0-4-4-7-9-7z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10.5" cy="7" r="1.3" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1.3" fill="currentColor"/></svg></div><h3>Any color you like</h3><p>Right-click &rarr; <i>Mouse color&hellip;</i> <i>Reset color</i> brings back the default lavender.</p></article>
-      <article class="card"><div class="ico r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.2" fill="currentColor"/></svg></div><h3>Low battery warning</h3><p>Below 25% the mouse and the number turn red, even if you picked a red mouse.</p></article>
-      <article class="card"><div class="ico"><svg viewBox="0 0 11 17" aria-hidden="true"><use href="#b"/></svg></div><h3>Charging indicator</h3><p>Plug in the cable and you get a bolt plus the current level.</p></article>
-      <article class="card"><div class="ico r"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#x"/></svg></div><h3>Connection status</h3><p>A red &#x2715; when the receiver is unplugged or the mouse is off. Checked every 5 seconds.</p></article>
-      <article class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 21h8M10 13l2-2 2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Stays out of your way</h3><p>Hides automatically over fullscreen games and videos.</p></article>
-      <article class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C10 4 5 9 5 17v3M5 17c8 0 13-4 15-13M9 13l4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Tiny</h3><p>One ~450 KB <code>.exe</code>, about 12 MB of RAM, nothing to install. Written in Rust.</p></article>
-      <article class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Private by design</h3><p>No network code: no telemetry, no analytics, no update checks, no accounts.</p></article>
-      <article class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><h3>No vendor software</h3><p>Reads the battery straight from the receiver. LAMZU, Logitech, Razer and Endgame Gear.</p></article>
-    </div>
-  </div>
-</section>
-
-<section id="states" class="alt" aria-labelledby="h-states">
-  <div class="wrap">
-    <div class="sec-head rv">
-      <span class="kicker">at a glance</span>
-      <h2 id="h-states">Every state, one look.</h2>
-      <p>Five states cover everything your mouse can tell you.</p>
-    </div>
-    <div class="states">
-      <figure class="state rv" data-story="level" style="--i:0"><div class="tb" role="img" aria-label="Lavender mouse icon, 87%"><span class="widget" aria-hidden="true"><svg class="ms"><use href="#m"/></svg><span class="pct">87%</span></span></div><figcaption><h3>Battery level</h3><p>The percentage in white, next to the tray.</p></figcaption></figure>
-      <figure class="state rv" data-story="low" style="--i:1"><div class="tb" role="img" aria-label="Red mouse icon, red 18%"><span class="widget low" aria-hidden="true"><svg class="ms"><use href="#m"/></svg><span class="pct">18%</span></span></div><figcaption><h3>Below 25%</h3><p>Mouse and number turn red.</p></figcaption></figure>
-      <figure class="state rv" data-story="off" style="--i:2"><div class="tb" role="img" aria-label="Mouse icon with a red cross"><span class="widget off" aria-hidden="true"><svg class="ms"><use href="#m"/></svg><svg class="x"><use href="#x"/></svg><span class="pct">87%</span></span></div><figcaption><h3>Not answering</h3><p>Receiver unplugged or mouse off.</p></figcaption></figure>
-      <figure class="state wide rv" data-story="color" style="--i:0"><div class="tb" role="img" aria-label="Mouse icon at 87%, available in lavender, cyan, mint, pink and gold"><span class="widget" aria-hidden="true"><svg class="ms"><use href="#m"/></svg><span class="pct">87%</span></span><span class="dots" aria-hidden="true"><i class="on" style="--c:#968cff"></i><i style="--c:#38bdf8"></i><i style="--c:#4ade80"></i><i style="--c:#f472b6"></i><i style="--c:#fbbf24"></i></span></div><figcaption><h3>Pick any color</h3><p>Right-click &rarr; <i>Mouse color&hellip;</i></p></figcaption></figure>
-      <figure class="state wide rv" data-story="chg" style="--i:1"><div class="tb" role="img" aria-label="Mouse icon, charging bolt, 64%"><span class="widget chg" aria-hidden="true"><svg class="ms"><use href="#m"/></svg><svg class="bolt"><use href="#b"/></svg><span class="pct">64%</span></span></div><figcaption><h3>Plugged in</h3><p>A bolt plus the current level.</p></figcaption></figure>
-    </div>
-    <figure class="demo rv">
-      <img src="demo.gif" width="861" height="204" loading="lazy" decoding="async" alt="Recording of TrayMouse on the Windows 11 taskbar: battery level, custom colors, low battery, charging and disconnected">
-      <figcaption>The real thing, recorded on a Windows 11 taskbar.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<section id="mice" aria-labelledby="h-mice">
-  <div class="wrap">
-    <div class="sec-head rv">
-      <span class="kicker">supported mice</span>
-      <h2 id="h-mice">LAMZU, Logitech, Razer and Endgame Gear.</h2>
-      <p>Tested mice have been confirmed on real hardware. Untested ones are built from proven open-source protocol work and are waiting for a first report.</p>
-    </div>
-    <div class="rv">
-    <table class="tbl">
-      <caption class="sr">Supported mice, test status and how the battery is read</caption>
-      <thead><tr><th scope="col">Mouse</th><th scope="col">Status</th><th scope="col">How the battery is read</th></tr></thead>
-      <tbody>
-        <tr><td><span class="brandtag">LAMZU</span><br>Maya X<small>8K dongle</small></td><td><span class="badge ok">Tested</span></td><td>The same request LAMZU's official web driver (<a href="https://www.lamzu.net">lamzu.net</a>) sends to the dongle.</td></tr>
-        <tr><td><span class="brandtag">LAMZU</span><br>Maya S V2<small>Orbital 8K dongle</small></td><td><span class="badge ok">Tested</span></td><td>Same request as the Maya X; the Orbital 8K dongle just has a new USB vendor ID.</td></tr>
-        <tr><td><span class="brandtag">Logitech</span><br>G Pro Wireless</td><td><span class="badge ok">Tested</span><small>receiver and cable</small></td><td>Logitech's HID++ 2.0 protocol, battery voltage feature (<code>0x1001</code>), converted to a percentage.</td></tr>
-        <tr><td><span class="brandtag">Logitech</span><br>G Pro X Superlight</td><td><span class="badge ut">Untested</span></td><td>Same protocol and battery feature as the G Pro Wireless, so it's very likely to work.</td></tr>
-        <tr><td><span class="brandtag">Logitech</span><br>G Pro X Superlight 2</td><td><span class="badge ut">Untested</span></td><td>HID++ 2.0 unified battery feature (<code>0x1004</code>), which reports a percentage directly.</td></tr>
-        <tr><td><span class="brandtag">Razer</span><br>Viper V3 Pro</td><td><span class="badge ut">Untested</span></td><td>Razer's control protocol (battery <code>07 80</code>, charging <code>07 84</code>), wired or HyperSpeed dongle.</td></tr>
-        <tr><td><span class="brandtag">Razer</span><br>DeathAdder V3 Pro</td><td><span class="badge ut">Untested</span></td><td>Same as the Viper V3 Pro.</td></tr>
-        <tr><td><span class="brandtag">Endgame Gear</span><br>XM2w 4k v2</td><td><span class="badge ut">Untested</span></td><td>Endgame Gear's 4K config report (<code>A1 B4</code>), 4K dongle or cable. XM2w 4k v1 and OP1w 4k use the same protocol.</td></tr>
-      </tbody>
-    </table>
-    </div>
-    <div class="note">
-      <div class="rv" style="--i:0"><p><b>How the untested mice were added.</b> They were written from the protocol work of <a href="https://github.com/pwr-Solaar/Solaar">Solaar</a> (Logitech), <a href="https://github.com/openrazer/openrazer">OpenRazer</a> (Razer), and <a href="https://github.com/johanneszab/vole">vole</a> and <a href="https://github.com/Janlhin/Endgame_Gear_Web_Configurator">Endgame_Gear_Web_Configurator</a> (Endgame Gear). Device IDs, commands and checksums come from their drivers, so they're not guesses, but nobody has run them on that exact mouse yet. Own one? <a href="https://github.com/giannisBFMV/traymouse/issues/new/choose">Tell me whether it works</a>: one quick report moves it to Tested.</p></div>
-      <div class="rv" style="--i:1"><p><b>Other Logitech mice</b> on a Lightspeed receiver will often work too, since they speak the same protocol. If several supported mice are connected, TrayMouse shows the first one that's switched on.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="install" class="alt" aria-labelledby="h-install">
-  <div class="wrap">
-    <div class="sec-head rv">
-      <span class="kicker">install</span>
-      <h2 id="h-install">On your taskbar in seconds.</h2>
-      <p>Two ways in. Neither needs an installer.</p>
-    </div>
-    <div class="steps">
-      <div class="step rv" style="--i:0">
-        <span class="num"><b>1</b>OPTION &middot; THE EXE</span>
-        <h3>Download and double-click</h3>
-        <p>Grab <code>traymouse.exe</code> from the latest release and run it. That's it.</p>
-        <a class="btn btn-primary" href="https://github.com/giannisBFMV/traymouse/releases/latest"><svg aria-hidden="true"><use href="#dl"/></svg>Latest release</a>
-      </div>
-      <div class="step rv" style="--i:1">
-        <span class="num"><b>2</b>OPTION &middot; NPM</span>
-        <h3>One command</h3>
-        <p>If you have <a href="https://nodejs.org">Node.js</a>, this puts it on your taskbar (<a href="https://www.npmjs.com/package/traymouse">npm package</a>):</p>
-        <div class="cmd"><span class="p" aria-hidden="true">&gt;</span><code>npx traymouse</code><button class="copy" type="button" data-copy="npx traymouse"><svg aria-hidden="true"><use href="#cp"/></svg><span>Copy</span></button></div>
-        <p style="font-size:14px">Running it again while it's already up does nothing, so you never get two. For the newest version run <code>npx traymouse@latest</code>.</p>
-      </div>
-    </div>
-    <div class="callout rv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16" r="1.1" fill="currentColor"/></svg><p><b>SmartScreen warning?</b> The app isn't code-signed (signing costs money), so Windows may warn you. Click <b>More info &rarr; Run anyway</b>, or <a href="https://github.com/giannisBFMV/traymouse#build-from-source">build it yourself from source</a>.</p></div>
-
-    <div class="usage">
-      <div class="step rv" style="--i:0">
-        <span class="num">USING IT</span>
-        <h3>Right-click the widget</h3>
-        <div class="menu" aria-hidden="true"><div>Refresh now</div><hr><div>Mouse color&hellip;</div><div>Reset color</div><div>Reset position</div><hr><div>Quit</div></div>
-        <ul class="list">
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ck"/></svg><span><b>Refresh now</b> reads the battery immediately (it also refreshes every 5 seconds).</span></li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ck"/></svg><span><b>Drag</b> the widget anywhere on the taskbar. Next to the tray it follows the tray icons; anywhere else it stays put. <b>Reset position</b> puts it back.</span></li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ck"/></svg><span><b>Quit</b> closes TrayMouse.</span></li>
-        </ul>
-      </div>
-      <div class="step rv" style="--i:1">
-        <span class="num">GOOD TO KNOW</span>
-        <h3>Settings and startup</h3>
-        <ul class="list">
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ck"/></svg><span>Your color and position are saved in two small text files in <code>%APPDATA%\TrayMouse</code>.</span></li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ck"/></svg><span><b>Start with Windows:</b> press <kbd>Win</kbd>+<kbd>R</kbd>, type <code>shell:startup</code>, and put a shortcut to <code>traymouse.exe</code> in that folder (or a <code>.cmd</code> file containing <code>npx traymouse</code>).</span></li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ck"/></svg><span>Works on <b>Windows 10 and 11</b>, with the taskbar at the bottom of the main screen. The text is white, so it looks best on a dark taskbar.</span></li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="privacy" aria-labelledby="h-priv">
-  <div class="wrap split">
-    <div class="rv">
-      <span class="kicker">privacy &amp; open source</span>
-      <h2 id="h-priv">It talks to your receiver. Nothing else.</h2>
-      <p style="font-size:17.5px">TrayMouse is 100% open source and collects no data at all. It has no network code: no telemetry, no analytics, no update checks, no accounts. It only talks to your mouse's USB receiver.</p>
-      <p>MIT licensed. The mouse protocols live in <a href="https://github.com/giannisBFMV/traymouse/blob/main/src/mice.rs"><code>src/mice.rs</code></a>, one short section per brand, so adding a mouse is usually a few lines.</p>
-      <a class="btn btn-ghost" href="https://github.com/giannisBFMV/traymouse"><svg aria-hidden="true"><use href="#gh"/></svg>Read the source</a>
-    </div>
-    <div class="zeros rv" style="--i:1">
-      <div><b class="grad">0</b><span>network requests</span></div>
-      <div><b class="grad">0</b><span>accounts</span></div>
-      <div><b class="grad">0</b><span>telemetry</span></div>
-      <div><b class="grad">MIT</b><span>license</span></div>
-    </div>
-  </div>
-</section>
-
-<section id="request" aria-labelledby="h-req" style="padding-top:0">
-  <div class="wrap">
-    <div class="cta rv">
-      <span class="kicker">your mouse not listed?</span>
-      <h2 id="h-req">Ask for it. New mice are added on request.</h2>
-      <p>Open a mouse request with the model name and it'll be taken from there. Own an untested mouse? A quick "it works" report moves it to Tested. Feedback, bug reports and ideas are all welcome.</p>
-      <div class="ctas">
-        <a class="btn btn-primary" href="https://github.com/giannisBFMV/traymouse/issues/new/choose">Request a mouse</a>
-        <a class="btn btn-ghost" href="https://github.com/giannisBFMV/traymouse/issues/new/choose">Report how it works</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="faq" class="alt" aria-labelledby="h-faq">
-  <div class="wrap">
-    <div class="sec-head rv">
-      <span class="kicker">faq</span>
-      <h2 id="h-faq">Questions, answered.</h2>
-    </div>
-    <div class="faq rv">
-      <details><summary>Which Windows versions does it work on?</summary><div><p>Windows 10 and 11, with the taskbar at the bottom of the main screen. The text is white, so it looks best on a dark taskbar.</p></div></details>
-      <details><summary>Does it need internet, or collect anything?</summary><div><p>No. It has no network code at all: no telemetry, no analytics, no update checks, no accounts. It only talks to your mouse's USB receiver.</p></div></details>
-      <details><summary>Is it really inside the taskbar?</summary><div><p>Windows 11 doesn't allow apps inside the taskbar, so TrayMouse floats just above it, next to the tray, and hides itself when a fullscreen app is in front.</p></div></details>
-      <details><summary>Why is the percentage different from Logitech G HUB?</summary><div><p>The G Pro Wireless and original Superlight report a voltage, not a percentage, so the number is an estimate (&plusmn;10%). Right after unplugging the charger it reads a little high and settles over the next 30&ndash;60 minutes. G HUB estimates battery from its own usage timers instead of reading the battery.</p></div></details>
-      <details><summary>Windows SmartScreen warned me. Is that normal?</summary><div><p>Yes. The app isn't code-signed, because signing costs money. Click <b>More info &rarr; Run anyway</b>, or build it from source with <code>cargo build --release</code>.</p></div></details>
-      <details><summary>How do I start it with Windows?</summary><div><p>Press <kbd>Win</kbd>+<kbd>R</kbd>, type <code>shell:startup</code>, and put a shortcut to <code>traymouse.exe</code> in that folder, or a <code>.cmd</code> file containing <code>npx traymouse</code>.</p></div></details>
-      <details><summary>How do I close or update it?</summary><div><p>Right-click the widget and choose <b>Quit</b>. With npm, <code>npx traymouse@latest</code> gets the newest version; otherwise download the latest <code>traymouse.exe</code>.</p></div></details>
-      <details><summary>What if I have more than one supported mouse?</summary><div><p>TrayMouse shows the first one that's switched on.</p></div></details>
-    </div>
-  </div>
-</section>
-
-<section id="pixelpet" aria-labelledby="h-pet">
-  <div class="wrap">
-    <div class="maker rv">
-      <span class="kicker">from the same maker</span>
-      <h2 id="h-pet">Claude Pixel Pet</h2>
-      <p>A tiny pixel-art pet that sits on your Windows desktop and reacts to how you use Claude Code. One small Rust <code>.exe</code>, free and open source.</p>
-      <img src="pixelpet.gif" width="800" height="130" loading="lazy" decoding="async" alt="Claude Pixel Pet animated through its five moods: idle, working, sleeping, scream and RIP">
-      <div class="ctas">
-        <div class="cmd"><span class="p" aria-hidden="true">&gt;</span><code>npx claude-pixel-pet</code><button class="copy" type="button" data-copy="npx claude-pixel-pet" aria-label="Copy Claude Pixel Pet install command"><svg aria-hidden="true"><use href="#cp"/></svg><span>Copy</span></button></div>
-        <a class="btn btn-primary" href="https://pixelpet.dev" target="_blank" rel="noopener">Visit pixelpet.dev<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-      </div>
-    </div>
-  </div>
-</section>
+<body id="top">
+<a class="skip" href="#states">Skip to content</a><noscript><style>#wid,#game,#color,#tt{display:none!important}</style></noscript>
+<canvas id="wall" aria-hidden="true"></canvas>
+<main>
+<section class="hero"><div><h1>Mouse battery, on the taskbar.</h1><p>TrayMouse puts a tiny mouse icon and the battery percentage next to your system tray. It's running on this page: look at the bottom right. <span class="point">Drag it, or right-click it.</span><span class="touch">Drag it, or tap it.</span></p><p class="links"><a class="btn" href="https://github.com/giannisBFMV/traymouse/releases/latest">Download the .exe</a><a href="https://github.com/giannisBFMV/traymouse">View on GitHub</a></p><p class="new"><b>New in v1.0.6:</b> the <a href="#mice">LAMZU Maya S V2</a> now works.</p></div>
+<div class="win trm"><header>Terminal</header><div><pre id="tt" aria-hidden="true"></pre><div class="term"><code>npx traymouse</code><button type="button" data-copy="npx traymouse" aria-label="Copy npx traymouse">Copy</button></div><p style="font-size:14px;font-family:Geist,sans-serif">No vendor software, no tray clutter, no surprises when your mouse dies mid-game.</p></div></div></section>
+<section class="win s7" id="states"><header>Battery states</header><div><h2>Every state, one glance</h2><p>Pick one and watch the taskbar.</p><div class="stl" id="st"><button type="button" data-v="87"><span class="chip"><span class="w" data-s="87|#968cff"><svg class="m" viewBox="0 0 10 16"><rect x=".75" y=".75" width="8.500" height="14.500" rx="4.250"/><path d="M5 3v3"/></svg><svg class="z" viewBox="0 0 7 11"><path d="M4.340 0 0 6.380h3.150L2.520 11 7 4.400H3.850z"/></svg><b>87%</b><svg class="x" viewBox="0 0 8 8"><path d="m.7.7 6.600 6.600M7.300.7.7 7.300"/></svg></span></span><span><b>Battery level</b>The percentage in white, next to the tray.</span></button><button type="button" data-v="18"><span class="chip"><span class="w" data-s="18|#968cff"><svg class="m" viewBox="0 0 10 16"><rect x=".75" y=".75" width="8.500" height="14.500" rx="4.250"/><path d="M5 3v3"/></svg><svg class="z" viewBox="0 0 7 11"><path d="M4.340 0 0 6.380h3.150L2.520 11 7 4.400H3.850z"/></svg><b>87%</b><svg class="x" viewBox="0 0 8 8"><path d="m.7.7 6.600 6.600M7.300.7.7 7.300"/></svg></span></span><span><b>Below 25%</b>Mouse and number turn red, even if you picked a red mouse.</span></button><button type="button" data-v="c"><span class="chip"><span class="w" data-s="64|#968cff|c"><svg class="m" viewBox="0 0 10 16"><rect x=".75" y=".75" width="8.500" height="14.500" rx="4.250"/><path d="M5 3v3"/></svg><svg class="z" viewBox="0 0 7 11"><path d="M4.340 0 0 6.380h3.150L2.520 11 7 4.400H3.850z"/></svg><b>87%</b><svg class="x" viewBox="0 0 8 8"><path d="m.7.7 6.600 6.600M7.300.7.7 7.300"/></svg></span></span><span><b>Plugged in</b>A bolt plus the current level.</span></button><button type="button" data-v="o"><span class="chip"><span class="w" data-s="87|#968cff|o"><svg class="m" viewBox="0 0 10 16"><rect x=".75" y=".75" width="8.500" height="14.500" rx="4.250"/><path d="M5 3v3"/></svg><svg class="z" viewBox="0 0 7 11"><path d="M4.340 0 0 6.380h3.150L2.520 11 7 4.400H3.850z"/></svg><b>87%</b><svg class="x" viewBox="0 0 8 8"><path d="m.7.7 6.600 6.600M7.300.7.7 7.300"/></svg></span></span><span><b>Not answering</b>Receiver unplugged or mouse off. Checked every 5 seconds.</span></button></div></div></section>
+<section class="win s5" id="color"><header>Mouse color</header><div><h2>Any color you like</h2><p>Right-click, then <b>Mouse color</b>. <b>Reset color</b> brings back the default lavender.</p><div class="sw" id="sw" role="group" aria-label="Mouse color"></div></div></section>
+<section class="win s12" id="game"><header>Aim test</header><div class="game"><div class="fs" id="fs"><canvas id="gm" role="img" aria-label="Aim test game"></canvas><span class="sc" id="sc"></span><button type="button" class="ex" id="ex" hidden>Exit fullscreen</button><div class="g" id="gs"><h2 id="gt">Stays out of your way</h2><p id="gp">TrayMouse hides over fullscreen games and videos. Play one and check the taskbar: 15 seconds, hit as many as you can.</p><button type="button" class="btn" id="go">Play fullscreen</button></div></div></div></section>
+<section class="win s12"><header>Task Manager</header><div><h2>Small enough to forget</h2><div class="facts"><p><b>450</b>KB download, roughly</p><p><b>12</b>MB of memory, roughly</p><p><b>5</b>seconds between battery checks</p><p><b>0</b>network requests, ever</p></div></div></section>
+<section class="win s12" id="mice"><header>Device Manager</header><div><h2>LAMZU, Logitech, Razer and Endgame Gear</h2><table class="mice"><caption class="vh">Supported mice, test status and how the battery is read</caption><thead><tr><th scope="col">Mouse</th><th scope="col">Status</th><th scope="col">How the battery is read</th></tr></thead><tbody>
+<tr><td><b>LAMZU Maya X</b> 8K dongle</td><td><i class="ok">Tested</i> receiver and cable</td><td>The same request LAMZU's official web driver (<a href="https://www.lamzu.net">lamzu.net</a>) sends to the dongle.</td></tr>
+<tr><td><b>LAMZU Maya S V2</b> Orbital 8K dongle</td><td><i class="ok">Tested</i> receiver</td><td>Same request as the Maya X; the Orbital 8K dongle just has a new USB vendor ID (<code>37B0</code>).</td></tr>
+<tr><td><b>Logitech G Pro Wireless</b></td><td><i class="ok">Tested</i> receiver and cable</td><td>Logitech's HID++ 2.0 protocol, battery voltage feature (<code>0x1001</code>), converted to a percentage.</td></tr>
+<tr><td><b>Logitech G Pro X Superlight</b></td><td><i>Untested</i></td><td>Same protocol and battery feature as the G Pro Wireless, so it's very likely to work.</td></tr>
+<tr><td><b>Logitech G Pro X Superlight 2</b></td><td><i>Untested</i></td><td>HID++ 2.0 unified battery feature (<code>0x1004</code>), which reports a percentage directly.</td></tr>
+<tr><td><b>Razer Viper V3 Pro</b></td><td><i>Untested</i></td><td>Razer's control protocol (battery <code>07 80</code>, charging <code>07 84</code>), wired or HyperSpeed dongle.</td></tr>
+<tr><td><b>Razer DeathAdder V3 Pro</b></td><td><i>Untested</i></td><td>Same as the Viper V3 Pro.</td></tr>
+<tr><td><b>Endgame Gear XM2w 4k v2</b></td><td><i>Untested</i></td><td>Endgame Gear's 4K config report (<code>A1 B4</code>), 4K dongle or cable. XM2w 4k v1 and OP1w 4k use the same protocol.</td></tr></tbody></table><div class="two"><p><b>How the untested mice were added.</b> They were written from the protocol work of <a href="https://github.com/pwr-Solaar/Solaar">Solaar</a> (Logitech), <a href="https://github.com/openrazer/openrazer">OpenRazer</a> (Razer), and <a href="https://github.com/johanneszab/vole">vole</a> and <a href="https://github.com/Janlhin/Endgame_Gear_Web_Configurator">Endgame_Gear_Web_Configurator</a> (Endgame Gear). Device IDs, commands and checksums come from their drivers, but nobody has run them on that exact mouse yet. Own one? <a href="https://github.com/giannisBFMV/traymouse/issues/new/choose">Tell me whether it works</a>: one quick report moves it to Tested.</p>
+<p><b>Other Logitech mice</b> on a Lightspeed receiver will often work too, since they speak the same protocol. If several supported mice are connected, TrayMouse shows the first one that's switched on.</p></div></div></section>
+<section class="win s6" id="install"><header>Install</header><div><h2>Run the .exe</h2><h3>Download and double-click</h3><p>Grab <code>traymouse.exe</code> from the latest release and run it. That's it.</p><p><a class="btn" href="https://github.com/giannisBFMV/traymouse/releases/latest">Latest release</a></p><p><b>SmartScreen warning?</b> The app isn't code-signed (signing costs money), so Windows may warn you. Click <b>More info</b>, then <b>Run anyway</b>, or <a href="https://github.com/giannisBFMV/traymouse#build-from-source">build it yourself from source</a>.</p></div></section><section class="win s6"><header>Install with npm</header><div><h2>Or use npm</h2><h3>One command</h3><p>If you have <a href="https://nodejs.org">Node.js</a>, this puts it on your taskbar (<a href="https://www.npmjs.com/package/traymouse">npm package</a>):</p><div class="term"><code>npx traymouse</code><button type="button" data-copy="npx traymouse" aria-label="Copy npx traymouse">Copy</button></div><p>Running it again while it's already up does nothing, so you never get two. For the newest version run <code>npx traymouse@latest</code>.</p></div></section>
+<section class="win s5"><header>Help</header><div><h3>Using it</h3><ul><li><b>Drag</b> the widget anywhere on the taskbar. Next to the tray it follows the tray icons; anywhere else it stays put.</li><li><b>Right-click</b> for Refresh now, Mouse color, Reset color, Reset position and Quit.</li><li>It reads the battery every 5 seconds. <b>Refresh now</b> reads it immediately.</li></ul></div></section><section class="win s7"><header>Settings</header><div><h3>Settings and startup</h3><ul><li>Your color and position are saved in two small text files in <code>%APPDATA%\TrayMouse</code>.</li><li><b>Start with Windows:</b> press <code>Win+R</code>, type <code>shell:startup</code>, and put a shortcut to <code>traymouse.exe</code> in that folder (or a <code>.cmd</code> file containing <code>npx traymouse</code>).</li><li>Works on <b>Windows 10 and 11</b>, with the taskbar at the bottom of the main screen. The text is white, so it looks best on a dark taskbar.</li></ul></div></section>
+<section class="win pv s7" id="privacy"><header>Privacy</header><div><h2>It talks to your receiver. Nothing else.</h2><p>TrayMouse is 100% open source and collects no data at all. It has no network code: no telemetry, no analytics, no update checks, no accounts. It only talks to your mouse's USB receiver.</p><p>MIT licensed. The mouse protocols live in <a href="https://github.com/giannisBFMV/traymouse/blob/main/src/mice.rs"><code>src/mice.rs</code></a>, one short section per brand, so adding a mouse is usually a few lines.</p><p><a class="btn" href="https://github.com/giannisBFMV/traymouse">Read the source</a></p></div></section><section class="win rq s5"><header>New request</header><div><h2>Mouse not listed?</h2><p>Open a mouse request with the model name and it'll be taken from there. Own an untested mouse? A quick "it works" report moves it to Tested. Feedback, bug reports and ideas are all welcome.</p><p class="links"><a class="btn" href="https://github.com/giannisBFMV/traymouse/issues/new/choose">Request a mouse</a><a href="https://github.com/giannisBFMV/traymouse/issues/new/choose">Report how it works</a></p></div></section>
+<section class="win s12" id="faq"><header>Questions</header><div style="gap:0"><h2 style="margin-bottom:26px">Questions, answered</h2><details><summary>Which Windows versions does it work on?</summary><p>Windows 10 and 11, with the taskbar at the bottom of the main screen. The text is white, so it looks best on a dark taskbar.</p></details>
+<details><summary>Does it need internet, or collect anything?</summary><p>No. It has no network code at all: no telemetry, no analytics, no update checks, no accounts. It only talks to your mouse's USB receiver.</p></details>
+<details><summary>Is it really inside the taskbar?</summary><p>Windows 11 doesn't allow apps inside the taskbar, so TrayMouse floats just above it, next to the tray, and hides itself when a fullscreen app is in front.</p></details>
+<details><summary>Why is the percentage different from Logitech G HUB?</summary><p>The G Pro Wireless and original Superlight report a voltage, not a percentage, so the number is an estimate (±10%). Right after unplugging the charger it reads a little high and settles over the next 30 to 60 minutes. G HUB estimates battery from its own usage timers instead of reading the battery.</p></details>
+<details><summary>Windows SmartScreen warned me. Is that normal?</summary><p>Yes. The app isn't code-signed, because signing costs money. Click <b>More info</b>, then <b>Run anyway</b>, or build it from source with <code>cargo build --release</code>.</p></details>
+<details><summary>How do I start it with Windows?</summary><p>Press <code>Win+R</code>, type <code>shell:startup</code>, and put a shortcut to <code>traymouse.exe</code> in that folder, or a <code>.cmd</code> file containing <code>npx traymouse</code>.</p></details>
+<details><summary>How do I close or update it?</summary><p>Right-click the widget and choose <b>Quit</b>. With npm, <code>npx traymouse@latest</code> gets the newest version; otherwise download the latest <code>traymouse.exe</code>.</p></details>
+<details><summary>What if I have more than one supported mouse?</summary><p>TrayMouse shows the first one that's switched on.</p></details></div></section>
+<section class="win pt s12"><header>From the same maker</header><div><div><h2>Claude Pixel Pet</h2><p>A tiny pixel-art pet that sits on your Windows desktop and reacts to how you use Claude Code. One small Rust <code>.exe</code>, free and open source.</p><div class="term"><code>npx claude-pixel-pet</code><button type="button" data-copy="npx claude-pixel-pet" aria-label="Copy npx claude-pixel-pet">Copy</button></div><p><a class="btn" href="https://pixelpet.dev">Visit pixelpet.dev</a></p></div><canvas data-pet="working" role="img" aria-label="Claude Pixel Pet working at a desk"></canvas></div></section>
 </main>
-
-<footer>
-  <div class="wrap">
-    <div><a class="brand" href="#top" style="font-size:16px"><span class="logo" aria-hidden="true" style="width:24px;height:24px"><svg><use href="#m"/></svg></span>TrayMouse</a><div style="margin-top:8px">MIT licensed. Protocol knowledge from Solaar and OpenRazer.</div></div>
-    <nav aria-label="Footer">
-      <a href="https://github.com/giannisBFMV/traymouse">GitHub</a>
-      <a href="https://github.com/giannisBFMV/traymouse/releases/latest">Releases</a>
-      <a href="https://www.npmjs.com/package/traymouse">npm</a>
-      <a href="https://github.com/giannisBFMV/traymouse/issues/new/choose">Issues</a>
-    </nav>
-  </div>
-</footer>
-
-<div class="sr" aria-live="polite" id="announce"></div>
-
+<footer><p><b>TrayMouse</b>. MIT licensed. Protocol knowledge from Solaar and OpenRazer.</p><nav aria-label="Footer"><a href="https://github.com/giannisBFMV/traymouse">GitHub</a><a href="https://github.com/giannisBFMV/traymouse/releases/latest">Releases</a><a href="https://www.npmjs.com/package/traymouse">npm</a><a href="https://github.com/giannisBFMV/traymouse/issues/new/choose">Issues</a></nav><button type="button" data-pause style="border:0;background:#ffffff26;border-radius:8px;min-height:44px;padding:8px 16px">Pause motion</button></footer>
+<div class="bar" id="task"><nav aria-label="Sections" id="nav"><a href="#top">TrayMouse</a><a href="#states">States</a><a href="#game">Aim test</a><a href="#mice">Mice</a><a href="#install">Install</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a></nav><button type="button" id="back"></button><button type="button" id="wid" aria-haspopup="menu" aria-label="TrayMouse widget. Opens its menu."><span class="w"><svg class="m" viewBox="0 0 10 16"><rect x=".75" y=".75" width="8.500" height="14.500" rx="4.250"/><path d="M5 3v3"/></svg><svg class="z" viewBox="0 0 7 11"><path d="M4.340 0 0 6.380h3.150L2.520 11 7 4.400H3.850z"/></svg><b>87%</b><svg class="x" viewBox="0 0 8 8"><path d="m.7.7 6.600 6.600M7.300.7.7 7.300"/></svg></span></button><div id="tray"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg><span>ENG</span><svg viewBox="0 0 24 24"><path d="M1.500 9.500a15 15 0 0 1 21 0M5 13a10 10 0 0 1 14 0M8.500 16.500a5 5 0 0 1 7 0M12 20h.01"/></svg><svg viewBox="0 0 24 24"><path d="M2 9v6h3.500l5 4.500v-15L5.500 9zM14 9.500a4 4 0 0 1 0 5M17 7a8 8 0 0 1 0 10"/></svg><span class="clk"></span></div></div>
+<div id="menu" role="menu" hidden></div><div id="toast" role="status"></div>
 <script>
-(() => {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const say = t => { const a = document.getElementById('announce'); a.textContent = ''; setTimeout(() => a.textContent = t, 50); };
-
-  // copy buttons
-  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
-    const label = b.querySelector('span'), use = b.querySelector('use');
-    try { await navigator.clipboard.writeText(b.dataset.copy); label.textContent = 'Copied'; use.setAttribute('href', '#ck'); b.classList.add('ok'); say('Copied to clipboard'); }
-    catch { label.textContent = 'Press Ctrl+C'; getSelection().selectAllChildren(b.previousElementSibling); }
-    clearTimeout(b.t); b.t = setTimeout(() => { label.textContent = 'Copy'; use.setAttribute('href', '#cp'); b.classList.remove('ok'); }, 1800);
-  }));
-
-  // install tabs (without JS both panels show and the tab bar is hidden)
-  const tabs = [...document.querySelectorAll('[role=tab]')];
-  const pick = t => tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
-  tabs.forEach((t, n) => {
-    t.addEventListener('click', () => pick(t));
-    t.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const nt = tabs[(n + d + tabs.length) % tabs.length]; pick(nt); nt.focus(); } });
-  });
-  pick(tabs[0]);
-
-  // count-up for the benchmark values (HTML holds the final number)
-  const countUp = el => el.querySelectorAll('[data-n]').forEach(b => {
-    const n = +b.dataset.n, t0 = performance.now();
-    const f = t => { const k = Math.min(1, (t - t0) / 1300); b.textContent = Math.round(n * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(f); };
-    requestAnimationFrame(f);
-  });
-
-  // scroll reveals
-  const rv = document.querySelectorAll('.rv:not(.hero .rv)');
-  if (reduce || !('IntersectionObserver' in window)) rv.forEach(e => e.classList.add('in'));
-  else {
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); countUp(e.target); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-    rv.forEach(e => io.observe(e));
-  }
-
-  // live widget: steps mirror the real app (default lavender, custom colors, <25% red, charging bolt, red X)
-  const L = '#968cff', w = document.getElementById('live'), pct = w.querySelector('.pct');
-  const S = [
-    { p: 87, c: L }, { p: 87, c: '#38bdf8' }, { p: 87, c: '#4ade80' }, { p: 87, c: '#f472b6' }, { p: 87, c: '#fbbf24' },
-    { p: 18, c: L, cls: 'low' }, { p: 64, c: L, cls: 'chg' }, { c: L, cls: 'off' }
-  ];
-  const chips = document.getElementById('chips'), btns = [...chips.querySelectorAll('.chip')];
-  chips.hidden = false;
-  let i = 0, timer;
-  const show = n => {
-    i = n; const s = S[n];
-    w.className = 'widget ' + (s.cls || '');
-    w.style.setProperty('--m', s.c);
-    if (s.p) pct.textContent = s.p + '%';
-    if (!reduce) w.animate([{ opacity: .35, filter: 'blur(2px)' }, { opacity: 1, filter: 'none' }], { duration: 320, easing: 'ease-out' });
-    const active = btns.reduce((a, b) => +b.dataset.to <= n ? b : a, btns[0]);
-    btns.forEach(b => b.setAttribute('aria-pressed', b === active));
-  };
-  const play = () => { if (!reduce) timer = setInterval(() => show((i + 1) % S.length), 1700); };
-  btns.forEach(b => b.addEventListener('click', () => { clearInterval(timer); timer = null; show(+b.dataset.to); }));
-  // pause the loop while the hero is off screen
-  new IntersectionObserver(([e]) => { if (e.isIntersecting && timer === undefined) play(); else if (!e.isIntersecting && timer) { clearInterval(timer); timer = undefined; } }).observe(w);
-
-  // state cards: each loops a short story; the HTML holds the final frame for no-JS / reduced motion
-  if (reduce) return;
-  const count = (a, b, t, cls) => Array.from({ length: Math.abs(b - a) + 1 }, (_, n) => { const p = a + Math.sign(b - a) * n; return { p, t, cls: cls(p) }; });
-  const hold = (fs, t) => (fs[fs.length - 1].t = t, fs[0].in = 1, fs);
-  const stories = {
-    level: hold(count(92, 87, 650, () => ''), 3200),
-    low: hold(count(27, 18, 420, p => p < 25 ? 'low' : ''), 3000),
-    off: [{ p: 87, t: 2000, in: 1 }, { p: 87, cls: 'fade', t: 300 }, { cls: 'off', t: 3000 }],
-    color: [L, '#38bdf8', '#4ade80', '#f472b6', '#fbbf24'].map(c => ({ p: 87, c, t: 1700 })),
-    chg: hold([{ p: 12, cls: 'low', t: 900 }, ...count(12, 64, 55, p => 'chg' + (p < 25 ? ' low' : ''))], 3000)
-  };
-  document.querySelectorAll('[data-story]').forEach(card => {
-    const fs = stories[card.dataset.story], w = card.querySelector('.widget'), pct = w.querySelector('.pct'), dots = [...card.querySelectorAll('.dots i')];
-    let k = 0, t;
-    const step = () => {
-      const f = fs[k];
-      w.className = 'widget ' + (f.cls || '');
-      if (f.p) pct.textContent = f.p + '%';
-      if (f.c) { w.style.setProperty('--m', f.c); dots.forEach(d => d.classList.toggle('on', d.style.getPropertyValue('--c') === f.c)); }
-      if (f.in) w.animate([{ opacity: .35, filter: 'blur(2px)' }, { opacity: 1, filter: 'none' }], { duration: 320, easing: 'ease-out' });
-      k = (k + 1) % fs.length; t = setTimeout(step, f.t);
-    };
-    // run only while visible
-    new IntersectionObserver(([e]) => { clearTimeout(t); if (e.isIntersecting) step(); }).observe(card);
-  });
-})();
+/* Claude Pixel Pet sprite engine: a port of frame()/pick() in src/main.rs. No images. */
+const PET=(()=>{
+const W=32,H=26,OUT=0x1c120e,BX=7,BY=11;
+const BODY=["...XXXXXXXXXXXX...","...XXXXXXXXXXXX...","XXXXXXXXXXXXXXXXXX","XXXXXXXXXXXXXXXXXX","XXXXXXXXXXXXXXXXXX","...XXXXXXXXXXXX...","...XXXXXXXXXXXX...","...XXXXXXXXXXXX...","...XXXXXXXXXXXX...","...XX.XX..XX.XX...","...XX.XX..XX.XX...","...XX.XX..XX.XX..."];
+const SHADE=[0xec8a62,0xec8a62,0xd97757,0xd97757,0xd97757,0xd97757,0xd97757,0xd97757,0xb95d3f,0xb95d3f,0xb95d3f,0xb95d3f];
+const RIP=[["XX.","X.X","XX.","X.X","X.X"],["XXX",".X.",".X.",".X.","XXX"],["XX.","X.X","XX.","X..","X.."]];
+const STATES=["idle","working","sleeping","scream","rip"],SKINS=["none","headphones","crown","cat ears","beanie"];
+class Part{constructor(n,edge=true){this.n=n;this.edge=edge;this.m=new Map()}
+  set(x,y,c){this.m.set(y*64+x,[x,y,c]);return this}
+  rect(a,b,c,d,col){for(let x=a;x<=c;x++)for(let y=b;y<=d;y++)this.set(x,y,typeof col=='function'?col(x,y):col);return this}
+  cells(rows,x0,y0,col){rows.forEach((r,y)=>[...r].forEach((c,x)=>{if(c=='X')this.set(x0+x,y0+y,typeof col=='function'?col(x0+x,y0+y):col)}));return this}
+  shift(dx,dy){const o=[...this.m.values()];this.m=new Map();o.forEach(([x,y,c])=>this.set(x+dx,y+dy,c));return this}}
+function accessory(skin,fur){const a=new Part('skin');
+  if(skin=='headphones')a.rect(10,9,21,9,0x5e5e5e).set(9,10,0x5e5e5e).set(22,10,0x5e5e5e).rect(7,11,9,13,0x5e5e5e).rect(22,11,24,13,0x5e5e5e).set(8,12,0xe0533d).set(23,12,0xe0533d);
+  if(skin=='crown')a.cells(["X..XX..X","XX.XX.XX","XXXXXXXX"],12,7,0xf5c542).rect(12,10,19,10,0xd4a017).set(13,10,0x4fc3f7).set(15,10,0xe53935).set(16,10,0xe53935).set(18,10,0x4fc3f7);
+  if(skin=='cat ears')a.cells(["X..........X","XX........XX","XXX......XXX"],10,8,fur).set(11,10,0xf4a7b9).set(20,10,0xf4a7b9);
+  if(skin=='beanie')a.rect(15,6,16,6,0xefe6d0).rect(12,7,19,7,0x3f7fbf).rect(11,8,20,8,0x3f7fbf).rect(10,9,21,10,0x3f7fbf).rect(10,11,21,11,x=>x%2?0x2c5f94:0x24507d).set(13,8,0x5a9ad6).set(17,9,0x5a9ad6).set(14,7,0x5a9ad6);
+  return a}
+/* back-to-front list of parts for a state at tick t (one tick = 250 ms) */
+function parts(state,t,skin='none'){const L=[],P=(n,e)=>{const p=new Part(n,e);L.push(p);return p};
+  if(state=='rip'){const s=(x)=>x<=9?0xb8bec4:x>=21?0x7d838a:0x9aa0a6;
+    P('stone').rect(11,5,19,5,s).rect(9,6,21,6,s).rect(8,7,22,19,s);
+    L.push(accessory(skin,SHADE[0]).shift(0,-5));
+    const l=P('letters',false);RIP.forEach((r,i)=>l.cells(r,10+4*i,8,0x4a4f55));
+    const m=P('mud').rect(3,20,28,20,0x6e4a2e).rect(3,21,28,22,0x5b3a24);[[6,21],[11,22],[17,21],[23,22],[26,21]].forEach(p=>m.set(p[0],p[1],0x3f2718));
+    const c=15+((t>>2)%2);
+    P('flower').rect(15,17,15,20,0x4caf50).set(14,19,0x66bb6a).set(16,18,0x66bb6a).set(c-1,15,0xf48fb1).set(c+1,15,0xf48fb1).set(c,14,0xf48fb1).set(c,16,0xf48fb1).set(c,15,0xffd54f);
+    return L}
+  let rows=state=='working'?BODY.slice(0,8):BODY,shade=SHADE;
+  if(state=='scream'){rows=rows.map(r=>'...'+r.slice(3,15)+'...');shade=[0x8fb3d9,0x8fb3d9,0xb9a2b4,...SHADE.slice(3)]}
+  P('body').cells(rows,BX,BY,(x,y)=>shade[y-BY]);
+  if(state!='scream'){const shut=state=='sleeping'||(state=='idle'&&t%16==0),e=P('eyes',false);
+    e.cells(shut?["...","XXX"]:[".XX",".XX"],BX+4,BY+3,OUT).cells(shut?["...","XXX"]:["XX.","XX."],BX+11,BY+3,OUT)}
+  L.push(accessory(skin,shade[0]));
+  if(state=='sleeping'){const b=Math.floor(t/3)%2;P('z',false).cells(["XXXXX","...X.","..X..",".X...","XXXXX"],BX+13,BY-7-b,0xefe6d0).cells(["XXXX","..X.",".X..","XXXX"],BX+19,BY-10-b,0xefe6d0)}
+  if(state=='scream'){const r=P('ring',false),w=P('white',false);for(const x of[BX+4,BX+11]){r.rect(x,BY+1,x+2,BY+3,OUT);w.set(x+1,BY+2,0xffffff)}
+    P('mouth').cells([".XX.","XXXX",".XX."],BX+7,BY+6,0x5a1f1a);
+    P('hands').rect(BX+2,BY+5,BX+3,BY+7,0xf09a75).rect(BX+14,BY+5,BX+15,BY+7,0xf09a75);
+    if(t%2)L.forEach(p=>p.shift(1,0))}
+  if(state=='working'){P('desk').rect(2,BY+7,29,BY+7,0xb07440).rect(2,BY+8,29,BY+8,0x9a6235).rect(4,BY+9,5,H-2,0x7a4a26).rect(26,BY+9,27,H-2,0x7a4a26);
+    P('keys').rect(11,BY+6,17,BY+6,x=>x%2?0x8a8a8a:0x5e5e5e);P('notes').rect(19,BY+6,22,BY+6,0xefe6d0);
+    P('monitor').rect(2,BY+1,9,BY+5,0x3b3330).rect(5,BY+6,6,BY+6,0x2a2422);
+    P('lamp').rect(25,BY+6,28,BY+6,0x3b3330).rect(27,BY,27,BY+5,0x3b3330).set(26,BY-1,0x3b3330).rect(22,BY-3,25,BY-2,0x3b3330);
+    P('bulb',false).set(23,BY-1,0xffd86b).set(24,BY-1,0xffd86b);
+    const k=t%2;P('taps').rect(12,BY+5+k,13,BY+5+k,SHADE[3]).rect(16,BY+6-k,17,BY+6-k,SHADE[3])}
+  return L}
+/* flat W*H pixels, -1 where empty */
+function pixels(state,t,skin){const b=new Int32Array(W*H).fill(-1),put=(x,y,c)=>{if(x>=0&&x<W&&y>=0&&y<H)b[y*W+x]=c};
+  for(const p of parts(state,t,skin)){if(p.edge)for(const[x,y]of p.m.values())for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)if(!p.m.has((y+j)*64+x+i))put(x+i,y+j,OUT);
+    for(const[x,y,c]of p.m.values())put(x,y,c)}
+  return b}
+function pick(five,week,idleSecs,app){if(week>=100)return'rip';if(five>=80)return'scream';if(app=='closed')return'idle';if(app=='minimized')return'sleeping';if(idleSecs<90)return'working';if(idleSecs>600)return'sleeping';return'idle'}
+function draw(cv,state,t,skin){if(cv.width!=W){cv.width=W;cv.height=H}const g=cv.getContext('2d'),im=g.createImageData(W,H),b=pixels(state,t,skin);
+  b.forEach((c,i)=>{if(c>=0){im.data[i*4]=c>>16;im.data[i*4+1]=c>>8&255;im.data[i*4+2]=c&255;im.data[i*4+3]=255}});g.putImageData(im,0,0)}
+return{W,H,STATES,SKINS,parts,pixels,pick,draw,paused:false}})();
+/* shared page behaviour: motion switch, live sprites, copy buttons */
+{const rm=matchMedia('(prefers-reduced-motion: reduce)');PET.paused=rm.matches;
+const sync=()=>{document.documentElement.classList.toggle('still',PET.paused);document.querySelectorAll('[data-pause]').forEach(b=>b.textContent=PET.paused?'Play motion':'Pause motion')};
+sync();document.querySelectorAll('[data-pause]').forEach(b=>b.onclick=()=>{PET.paused=!PET.paused;sync()});
+let t=1;PET.tick=()=>t;
+/* <canvas data-pet="idle" data-skin="crown"> stays live on its own */
+const paint=()=>document.querySelectorAll('canvas[data-pet]').forEach(c=>PET.draw(c,c.dataset.pet,t,c.dataset.skin||'none'));
+PET.paint=paint;paint();setInterval(()=>{if(!PET.paused&&!document.hidden){t++;paint()}},250);
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;
+  const el=document.getElementById(b.dataset.copy),s=el?el.textContent:b.dataset.copy;let ok=true;
+  try{await navigator.clipboard.writeText(s)}catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
+  b.textContent=ok?'Copied':'Press Ctrl+C';clearTimeout(b._t);b._t=setTimeout(()=>b.textContent='Copy',1600)})}
+/* TrayMouse state shared by every widget on the page. data-s="pct|color|flags" pins a widget to one state. */
+const TM={pct:87,color:'#968cff',chg:false,off:false,subs:[],COLORS:{Lavender:'#968cff',Cyan:'#40c8ff',Mint:'#50e696',Pink:'#ff6ec8',Gold:'#ffc43c'},
+ low(){return !this.off&&this.pct<25},
+ paint(e,p,c,chg,off){e.className='w'+(off?' off':(p<25?' low':'')+(chg?' chg':''))+(e.dataset.k?' '+e.dataset.k:'');e.style.setProperty('--mc',c);e.querySelector('b').textContent=Math.round(p)+'%'},
+ set(o){Object.assign(this,o);document.querySelectorAll('.w:not([data-s])').forEach(e=>this.paint(e,this.pct,this.color,this.chg,this.off));this.subs.forEach(f=>f())}};
+document.querySelectorAll('.w[data-s]').forEach(e=>{const[p,c,f='']=e.dataset.s.split('|');TM.paint(e,+p,c,f.includes('c'),f.includes('o'))});
+{const clk=()=>{const d=new Date;document.querySelectorAll('.clk').forEach(c=>c.textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'\n'+d.toLocaleDateString())};clk();setInterval(clk,5000)}
+</script><script>
+{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],root=document.documentElement;
+/* state */
+let v='87',tms;const toast=m=>{$('#toast').textContent=m;$('#toast').classList.add('on');clearTimeout(tms);tms=setTimeout(()=>$('#toast').classList.remove('on'),2600)};
+const state=n=>{v=n;TM.set({pct:n=='c'?64:+n||87,chg:n=='c',off:n=='o'});$$('#st button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==n));seat()};
+$('#st').onclick=e=>{const b=e.target.closest('button');b&&state(b.dataset.v)};
+$('#sw').innerHTML=Object.entries(TM.COLORS).map(([n,c])=>`<button type="button" role="radio" data-c="${c}" style="--s:${c}">${n}</button>`).join('')+'<label>Any<input type="color" id="pick" value="#968cff" aria-label="Any color"></label>';
+const color=c=>{TM.set({color:c});root.style.setProperty('--c',c);$('#pick').value=c;$$('#sw button').forEach(b=>b.setAttribute('aria-checked',b.dataset.c==c))};
+$('#sw').onclick=e=>{const b=e.target.closest('button');b&&color(b.dataset.c)};$('#pick').oninput=e=>color(e.target.value);
+/* the widget: glued to the tray when dropped within 24px of it, parked anywhere else (same rule as the app) */
+const wid=$('#wid'),tray=$('#tray'),task=$('#task'),menu=$('#menu');let park=null,x=0,dr=null;
+const home=()=>tray.offsetLeft-wid.offsetWidth-2,put=n=>{x=Math.max(4,Math.min(home(),n));wid.style.transform=`translateX(${x}px)`};
+function seat(){if(!dr)put(park??home())}
+wid.onpointerdown=e=>{if(e.button)return;wid.setPointerCapture(e.pointerId);dr={o:e.clientX-x,s:e.clientX,m:false};wid.classList.remove('move')};
+wid.onpointermove=e=>{if(!dr)return;if(Math.abs(e.clientX-dr.s)>4)dr.m=true;if(dr.m)put(e.clientX-dr.o)};
+wid.onpointerup=wid.onpointercancel=e=>{if(!dr)return;const m=dr.m;dr=null;if(!m)return;wid._d=true;setTimeout(()=>wid._d=false,60);wid.classList.add('move');if(home()-x<24){park=null;toast('Snapped to the tray. It follows the icons from here.')}else{park=x;toast('Parked here. It stays put.')}seat()};
+new ResizeObserver(seat).observe(tray);addEventListener('resize',seat);document.fonts&&document.fonts.ready.then(seat);
+wid.onclick=()=>{if(!wid._d)openM()};wid.oncontextmenu=e=>{e.preventDefault();openM()};
+const ACT=[['Refresh now',()=>toast(TM.off?'No mouse answered.':'Battery read: '+TM.pct+'%')],0,['Mouse color…',()=>{const m=$('.win.max');m&&max(m,false);show($('#color'));$('#color').scrollIntoView({block:'center'});$('#sw button').focus({preventScroll:true})}],['Reset color',()=>color('#968cff')],['Reset position',()=>{park=null;wid.classList.add('move');seat()}],0,['Quit',()=>{wid.hidden=true;wid.style.display='none';toast('Closed. In this demo it comes back in 3 seconds.');setTimeout(()=>{wid.hidden=false;wid.style.display='';seat()},3000)}]];
+menu.innerHTML=ACT.map((a,i)=>a?`<button type="button" role="menuitem" data-i="${i}">${a[0]}</button>`:'<hr>').join('');
+function openM(){$('#toast').classList.remove('on');menu.hidden=false;const r=wid.getBoundingClientRect();menu.style.left=Math.max(8,Math.min(innerWidth-220,r.left-40))+'px';menu.style.bottom='64px';menu.querySelector('button').focus()}
+menu.onclick=e=>{const b=e.target.closest('button');if(b){menu.hidden=true;ACT[b.dataset.i][1]()}};menu.onkeydown=e=>{const a=[...menu.querySelectorAll('button')],i=a.indexOf(document.activeElement),d={ArrowDown:1,ArrowUp:-1}[e.key];if(d){e.preventDefault();a[(i+d+a.length)%a.length].focus()}if(e.key=='Escape'){menu.hidden=true;wid.focus()}};
+addEventListener('pointerdown',e=>{if(!e.target.closest('#menu,#wid'))menu.hidden=true});
+state('87');color('#968cff');
+/* plugged in: the level climbs, like it would on your desk */
+setInterval(()=>{if(v=='c'&&!PET.paused&&!document.hidden&&TM.pct<100){TM.set({pct:TM.pct+1});seat()}},1500);
+/* working window buttons. Minimized and closed windows wait behind the taskbar's restore button, or any link to them. */
+const wins=$$('.win'),back=$('#back'),I={Minimize:'M1 6h10',Maximize:'M1.500 1.500h9v9h-9z',Close:'M1.500 1.500l9 9M10.500 1.500l-9 9'},away=()=>wins.filter(w=>w.classList.contains('away'));
+const count=()=>{const n=away().length;back.textContent=innerWidth<861?`Restore (${n})`:n==1?'Restore 1 window':`Restore ${n} windows`;back.classList.toggle('on',!!n);const a=[...$('#nav').children].filter(e=>e.offsetWidth).pop();task.style.setProperty('--nx',(a.offsetLeft+a.offsetWidth+$('#nav').offsetLeft+8)+'px')};
+const max=(w,on)=>{wins.forEach(o=>{const m=o==w&&on;o.classList.toggle('max',m);const b=o.querySelector('[data-w=Maximize]');b.setAttribute('aria-label',(m?'Restore ':'Maximize ')+o.dataset.n)});root.style.overflow=on?'hidden':'';w.scrollTop=0;dispatchEvent(new Event('resize'));if(!on)w.scrollIntoView({block:'nearest',behavior:'instant'})};
+const hide=w=>{if(w.classList.contains('max'))max(w,false);const f=()=>{w.classList.remove('going');w.classList.add('away');count();back.focus({preventScroll:true})};if(PET.paused)f();else{w.classList.add('going');setTimeout(f,220)}};
+const show=w=>{w.classList.remove('away');count()};
+wins.forEach(w=>{const h=w.querySelector('header'),n=w.dataset.n=h.textContent;h.insertAdjacentHTML('beforeend','<span class="wb">'+Object.entries(I).map(([k,d])=>`<button type="button" data-w="${k}" aria-label="${k} ${n}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="${d}"/></svg></button>`).join('')+'</span>');const s=h.querySelector('.wb');s.onpointerdown=s.ondblclick=e=>e.stopPropagation();s.onclick=e=>{const b=e.target.closest('button');b&&(b.dataset.w=='Maximize'?max(w,!w.classList.contains('max')):hide(w))}});
+back.onclick=()=>{const a=away();a.forEach(show);a[0]&&(a[0].scrollIntoView({block:'center'}),a[0].querySelector('button').focus({preventScroll:true}));dispatchEvent(new Event('resize'))};
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const m=$('.win.max');m&&max(m,false);const t=$(a.hash),w=t&&t.closest('.win');w&&show(w)},true);
+addEventListener('keydown',e=>{const m=$('.win.max');if(e.key=='Escape'&&m&&menu.hidden&&!$('.fs.full'))max(m,false)});
+/* windows can be dragged by their title bars */
+let top_=2;$$('.win>header').forEach(h=>{const w=h.parentElement;let p=[0,0],d=null;h.onpointerdown=e=>{if(e.pointerType!='mouse'||e.button||innerWidth<861||w.classList.contains('max'))return;h.setPointerCapture(e.pointerId);d=[e.clientX-p[0],e.clientY-p[1]];w.style.zIndex=++top_};h.onpointermove=e=>{if(!d)return;p=[e.clientX-d[0],e.clientY-d[1]];w.style.transform=`translate(${p[0]}px,${p[1]}px)`};h.onpointerup=h.onpointercancel=()=>d=null;h.ondblclick=()=>max(w,!w.classList.contains('max'))});
+const io=new IntersectionObserver(es=>es.forEach(e=>{const a=$(`#nav a[href="#${e.target.id}"]`);a&&a.classList.toggle('on',e.isIntersecting)}),{rootMargin:'-45% 0px -45% 0px'});$$('main [id]').forEach(e=>io.observe(e));
+/* terminal types itself */
+{const T='> npx traymouse\n\n# That is the whole setup.\n# Look at your taskbar: 87%';const el=$('#tt');let i=PET.paused?T.length:0;const h=s=>s.replace('87%','<b>87%</b>');const step=()=>{el.innerHTML=h(T.slice(0,i));if(i<T.length){i=PET.paused?T.length:i+1;setTimeout(step,T[i-1]=='\n'?260:i<16?70:16)}};step()}
+/* aim test: goes fullscreen, and the taskbar gets out of the way */
+{const fs=$('#fs'),cv=$('#gm'),g=cv.getContext('2d'),box=fs.parentElement;let W,H,on=false,end=0,sc=0,miss=0,T=[],P=[],last=0,raf;
+const size=()=>{const r=Math.min(2,devicePixelRatio||1);W=fs.clientWidth;H=fs.clientHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0)};
+const spawn=()=>{const r=Math.max(26,Math.min(44,W/26));let n,k=0;do{n={x:r+20+Math.random()*(W-2*r-40),y:70+r+Math.random()*(H-2*r-100),r,b:performance.now()}}while(T.some(o=>Math.hypot(o.x-n.x,o.y-n.y)<r*2.600)&&k++<20);T.push(n)};
+function frame(now){const dt=Math.min(.04,(now-last)/1000);last=now;g.clearRect(0,0,W,H);g.strokeStyle='#1c2146';g.lineWidth=1;g.beginPath();for(let x=W/2%60;x<W;x+=60){g.moveTo(x,0);g.lineTo(x,H)}for(let y=H/2%60;y<H;y+=60){g.moveTo(0,y);g.lineTo(W,y)}g.stroke();
+ const c=TM.color;for(const t of T){const a=Math.max(0,Math.min(1,(now-t.b)/(PET.paused?1:160))),r=t.r*a;g.fillStyle=c;g.beginPath();g.arc(t.x,t.y,r,0,7);g.fill();g.fillStyle='#0b0d1d';g.beginPath();g.arc(t.x,t.y,r*.62,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(t.x,t.y,r*.26,0,7);g.fill()}
+ P=P.filter(p=>(p.l-=dt)>0);for(const p of P){p.x+=p.u*dt;p.y+=p.v*dt;g.globalAlpha=Math.min(1,p.l*3);g.fillStyle=p.c;g.fillRect(p.x-3,p.y-3,6,6)}g.globalAlpha=1;
+ if(on){const left=Math.max(0,end-now);$('#sc').textContent=`${sc} hits   ${(left/1000).toFixed(1)}s`;if(left<=0)return stop(true);raf=requestAnimationFrame(frame)}}
+function idle(){size();T=[[.12,.3],[.86,.24],[.2,.78],[.8,.76],[.95,.6],[.05,.55]].map(([a,b])=>({x:a*W,y:b*H,r:Math.max(20,Math.min(40,W/30)),b:0}));$('#sc').textContent='';frame(performance.now())}
+function start(){fs.classList.add('full');box.style.height='440px';task.classList.add('hide');document.body.style.overflow='hidden';$('#gs').hidden=true;$('#ex').hidden=false;size();sc=miss=0;T=[];P=[];for(let i=0;i<4;i++)spawn();on=true;last=performance.now();end=last+15000;frame(last);$('#ex').focus()}
+function stop(done){on=false;cancelAnimationFrame(raf);fs.classList.remove('full');box.style.height='';task.classList.remove('hide');document.body.style.overflow='';$('#ex').hidden=true;$('#gs').hidden=false;$('#go').textContent='Play again';if(done){const n=sc+miss;$('#gt').textContent=sc+' hits';$('#gp').textContent=`${n?Math.round(sc/n*100):0}% accuracy. TrayMouse hid while you played, and it's back on the taskbar now.`}idle();$('#go').focus({preventScroll:true})}
+cv.onpointerdown=e=>{if(!on)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,i=T.findIndex(t=>Math.hypot(t.x-x,t.y-y)<t.r+4);if(i<0){miss++;return}sc++;const t=T.splice(i,1)[0];if(!PET.paused)for(let k=0;k<14;k++){const a=Math.random()*6.3,s=80+Math.random()*260;P.push({x:t.x,y:t.y,u:Math.cos(a)*s,v:Math.sin(a)*s,l:.45,c:k%3?TM.color:'#fff'})}spawn()};
+$('#go').onclick=start;$('#ex').onclick=()=>stop(false);addEventListener('keydown',e=>{if(e.key=='Escape'&&on)stop(false)});addEventListener('resize',()=>on?size():idle());TM.subs.push(()=>on||idle());idle()}
+/* wallpaper: folded ribbons of light */
+const cv=$('#wall'),gl=cv.getContext('webgl');if(gl){const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o},p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'));
+gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision highp float;uniform vec2 R,M;uniform float t,s;uniform vec3 c;
+void main(){vec2 u=(gl_FragCoord.xy-.5*R)/R.y;u.x-=.28;u+=M*.05;float a=-.55;u=mat2(cos(a),sin(a),-sin(a),cos(a))*u;vec3 o=mix(vec3(.10,.15,.86),vec3(.20,.33,1.),smoothstep(-.8,.9,u.y));
+ for(int i=0;i<7;i++){float f=float(i),y=u.y+.62-f*.17+.20*sin(u.x*(1.5+f*.13)+t*.22+f*.62+s)+.07*sin(u.x*3.6-t*.31+f*1.3+s*1.4);float w=.20+.05*sin(u.x*2.+f);float k=clamp(y/w,0.,1.);float m=smoothstep(0.,.0045,y);
+  vec3 q=f<1.?vec3(.13,.18,.95):f<2.?vec3(.27,.36,1.):f<3.?mix(c,vec3(.5,.45,1.),.35):f<4.?c:f<5.?vec3(1.,.48,.42):f<6.?vec3(1.,.72,.45):vec3(1.,.90,.74);
+  q=mix(q*1.12+.06,q*.62,pow(k,.75));q+=.35*smoothstep(.02,.0,y);float band=1.-smoothstep(w*.98,w,y);o=mix(o,q,m*band);o*=1.-.22*(1.-m)*smoothstep(-.07,0.,y);}
+ vec2 z=gl_FragCoord.xy/R;float e=R.x>R.y?smoothstep(.44,.76,z.x+.16*(.5-z.y)):smoothstep(.46,.22,z.y);o=mix(vec3(.141,.216,1.)*(.86+.14*z.y),o,e);gl_FragColor=vec4(o,1);}`));gl.linkProgram(p);gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const l=gl.getAttribLocation(p,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);const u=n=>gl.getUniformLocation(p,n),R=u('R'),M=u('M'),T=u('t'),S=u('s'),C=u('c');let t=8,last=0,mx=0,my=0,x=0,y=0,sc=0,k='';addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=1-e.clientY/innerHeight*2});
+let q=[.59,.55,1];const f=now=>{requestAnimationFrame(f);if(now-last<30)return;const dt=Math.min(.05,(now-last)/1000);last=now;if(document.body.style.overflow||root.style.overflow)return;const still=PET.paused;if(!still){t+=dt;x+=(mx-x)*.06;y+=(my-y)*.06;sc+=(scrollY/innerHeight*.55-sc)*.12}const w=[1,3,5].map(i=>parseInt(TM.color.slice(i,i+2),16)/255);q=q.map((a,i)=>still?w[i]:a+(w[i]-a)*.1);const r=Math.min(1,900/innerHeight),W=Math.round(innerWidth*r),H=Math.round(innerHeight*r);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H;k=''}const n=t+q.join()+sc;if(n==k)return;k=n;gl.viewport(0,0,W,H);gl.uniform2f(R,W,H);gl.uniform2f(M,x,y);gl.uniform1f(T,t);gl.uniform1f(S,sc);gl.uniform3f(C,...q);gl.drawArrays(gl.TRIANGLES,0,3)};requestAnimationFrame(f)}
+}
 </script>
-</body>
-</html>
+</body></html>
