@@ -2,6 +2,7 @@
 //! LAMZU: from lamzu.net's web driver (tested). Razer: from OpenRazer. Logitech: HID++ 2.0, from Solaar.
 //! Logitech tested with a G Pro Wireless (receiver and cable). Razer is written from OpenRazer, untested.
 //! Endgame Gear 4K family: from the open-source vole / Endgame_Gear_Web_Configurator protocol notes, untested here.
+//! VXE / ATK: from ATK HUB (hub.atk.pro), tested with a VXE R1 SE+ (receiver).
 
 use std::{mem::zeroed, ptr::null_mut, time::{Duration, Instant}};
 use windows_sys::Win32::{
@@ -19,7 +20,7 @@ pub struct Battery {
 
 /// Each brand returns the battery if this HID interface is its mouse and the mouse answers.
 type Brand = fn(&str, &[u16]) -> Option<Battery>;
-const BRANDS: [Brand; 4] = [lamzu, razer, logitech, endgame]; // order used when several mice answer
+const BRANDS: [Brand; 5] = [lamzu, razer, logitech, endgame, atk]; // order used when several mice answer
 
 /// Battery of the first supported mouse that answers, as a percent. None = no supported mouse answering.
 /// (A plugged-in receiver whose mouse is off doesn't block another mouse that's in use.)
@@ -267,6 +268,60 @@ pub fn endgame_parse(r: &[u8]) -> Reply {
     }
 }
 
+// ---------- VXE / ATK (VXE R1 SE+), 1K nano dongle or cable ----------
+
+const ATK_DONGLE: &str = "pid_133f"; // ATK's generic "NK mouse NANO dongle", other VXE/ATK mice may come with it too
+const ATK_WIRED: [&str; 2] = ["pid_12dc", "pid_1368"]; // VXE R1 SE+
+
+fn atk(path: &str, wide: &[u16]) -> Option<Battery> {
+    let dongle = path.contains(ATK_DONGLE);
+    if !path.contains("vid_373b&") || !(dongle || ATK_WIRED.iter().any(|p| path.contains(p))) {
+        return None;
+    }
+    let dev = Hid::open(wide, true)?;
+    let caps = dev.caps()?;
+    if caps.UsagePage != 0xFF05 || caps.Usage != 1 || caps.OutputReportByteLength != 64 {
+        return None; // the 64-byte config report 0x08 lives on one collection only
+    }
+    // target: 1 = the mouse behind the dongle, 0 = the USB device itself
+    let mouse = dongle as u8;
+    // the hub's "is it on" check: dongle linked (0x81), then mouse status (0x23) 0 = awake
+    if dongle && (atk_get(&dev, 0, 0x81, 3)? == 0 || atk_get(&dev, mouse, 0x23, 3)? != 0) {
+        return None;
+    }
+    let percent = atk_get(&dev, mouse, 0x07, 2)?;
+    let charging = !dongle || atk_get(&dev, mouse, 0x0F, 2)? == 1;
+    (1..=100).contains(&percent).then_some(Battery { percent, charging })
+}
+
+/// One read command; returns the first data byte of the matching reply.
+fn atk_get(dev: &Hid, target: u8, cmd: u8, param_len: u8) -> Option<u8> {
+    dev.write(&atk_request(target, cmd, param_len))?;
+    let deadline = Instant::now() + Duration::from_millis(500); // the hub's own timeout
+    while let Some(left) = deadline.checked_duration_since(Instant::now()) {
+        let r = dev.read(64, left)?;
+        if r.get(5) == Some(&cmd) {
+            return atk_parse(&r);
+        }
+        // otherwise a notification (DPI change, sleep) or ATK HUB's reply; keep reading
+    }
+    None
+}
+
+/// Report id 8, checksum (sum of the rest), 0x72, param length, serial, target, command, data length.
+pub fn atk_request(target: u8, cmd: u8, param_len: u8) -> [u8; 64] {
+    let mut r = [0u8; 64];
+    r[0] = 0x08;
+    r[2..8].copy_from_slice(&[0x72, param_len, 0, target, cmd, 1]);
+    r[1] = r[2..].iter().fold(0, |c: u8, x| c.wrapping_add(*x));
+    r
+}
+
+/// Reply: 08 72 status .. .. command length data; status 0xFF = error.
+pub fn atk_parse(r: &[u8]) -> Option<u8> {
+    (r.len() > 7 && r[0] == 0x08 && r[1] == 0x72 && r[2] != 0xFF).then(|| r[7])
+}
+
 // ---------- Windows HID plumbing ----------
 
 /// Calls `f` with each HID interface's lowercased path and its NUL-terminated wide path, until it returns Some.
@@ -429,6 +484,23 @@ mod tests {
         r[1] = 0x08;
         assert_eq!(endgame_parse(&r), Reply::Asleep);
         assert_eq!(endgame_parse(&[0u8; 64]), Reply::Other);
+    }
+
+    #[test]
+    fn atk_request_and_reply() {
+        // the exact request a real VXE R1 SE+ dongle answered, and its reply
+        assert_eq!(&atk_request(1, 0x07, 2)[..9], &[0x08, 0x7D, 0x72, 0x02, 0x00, 0x01, 0x07, 0x01, 0x00]);
+        let mut r = [0x08, 0x72, 0x00, 0x05, 0x00, 0x07, 0x01, 0x4D, 0xA0, 0x0F];
+        assert_eq!(atk_parse(&r), Some(77));
+        r[2] = 0xFF;
+        assert_eq!(atk_parse(&r), None);
+        assert_eq!(atk_parse(&r[..4]), None);
+    }
+
+    #[test]
+    #[ignore = "reads a real VXE/ATK mouse: cargo test probe_atk -- --ignored --nocapture"]
+    fn probe_atk() {
+        println!("battery {:?}", for_each_hid(atk));
     }
 
     #[test]
