@@ -2,7 +2,7 @@
 //! LAMZU: from lamzu.net's web driver (tested). Razer: from OpenRazer. Logitech: HID++ 2.0, from Solaar.
 //! Logitech tested with a G Pro Wireless (receiver and cable). Razer is written from OpenRazer, untested.
 //! Endgame Gear 4K family: from the open-source vole / Endgame_Gear_Web_Configurator protocol notes, untested here.
-//! VXE / ATK: from ATK HUB (hub.atk.pro), tested with a VXE R1 SE+ (receiver).
+//! VXE / ATK: from ATK HUB (hub.atk.pro), tested with a VXE R1 SE+ (receiver and cable).
 
 use std::{mem::zeroed, ptr::null_mut, time::{Duration, Instant}};
 use windows_sys::Win32::{

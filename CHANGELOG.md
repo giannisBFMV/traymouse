@@ -2,7 +2,7 @@
 
 ## v1.0.8
 
-- **VXE R1 SE+** now works through its 1K nano dongle, tested on the real mouse. The cable should work too, but hasn't been tested yet.
+- **VXE R1 SE+** now works through its 1K nano dongle or on the cable. Tested on the real mouse.
 - Other VXE and ATK mice that use the same dongle may work as well.
 
 ## v1.0.7
