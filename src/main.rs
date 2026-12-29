@@ -1,8 +1,8 @@
 //! TrayMouse: wireless mouse battery on the Windows taskbar (mouse glyph + "71%").
 //! Supported mice and how each is read: see mice.rs.
 //! Below 25% the mouse and percent turn red; ⚡ + small percent while plugged in; red X when no mouse answers.
-//! Floats over the taskbar left of the tray, follows the tray's edge, hides over fullscreen apps.
-//! Drag to change the spacing (remembered). Right-click: Refresh / Mouse color / Reset color / Reset position / Quit.
+//! Floats over the taskbar left of the tray, follows the tray's edge, hides over fullscreen apps (unless "Always on top").
+//! Drag to move it, on any monitor (remembered). Everything else is in the right-click menu.
 #![windows_subsystem = "windows"]
 
 mod mice;
@@ -29,35 +29,42 @@ const TEXT_SMALL: f32 = 11.0; // next to the charging bolt
 const DEFAULT_GAP: i32 = 2; // px between the widget and the tray arrow
 const SNAP: f32 = 24.0; // dropped this close (in 96-dpi px) to the tray, it keeps following the tray
 
-/// Where the widget sits: glued to the tray (follows it as icons come and go) or parked anywhere on the taskbar.
+/// Where the widget sits: glued to the tray (follows it as icons come and go) or parked anywhere on any monitor's taskbar.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Pos {
     Tray(i32), // px between our right edge and the tray's left edge
-    Free(i32), // px from the taskbar's left edge to ours
+    /// px from the main taskbar's left and top; `back` = tray gap to return to when moved back to the main monitor
+    Free { x: i32, y: i32, back: Option<i32> },
 }
 
 impl Pos {
-    /// `gap` and `free` describe the same spot; near the tray we follow it, otherwise stay put.
-    fn pick(gap: i32, free: i32, snap: i32) -> Pos {
-        if gap.abs() <= snap { Pos::Tray(gap) } else { Pos::Free(free) }
+    /// `gap` and `x`, `y` describe the same spot; near the tray we follow it, otherwise stay put.
+    fn pick(gap: i32, x: i32, y: i32, snap: i32) -> Pos {
+        if y == 0 && gap.abs() <= snap { Pos::Tray(gap) } else { Pos::Free { x, y, back: None } }
     }
 
     fn save(self) -> String {
         match self {
             Pos::Tray(g) => g.to_string(),
-            Pos::Free(x) => format!("free {x}"),
+            Pos::Free { x, y, back: None } => format!("free {x} {y}"),
+            Pos::Free { x, y, back: Some(g) } => format!("free {x} {y} {g}"),
         }
     }
 
-    /// Plain number = tray gap (older versions only wrote that), "free N" = parked.
+    /// Plain number = tray gap, "free x [y [back]]" = parked (up to v1.0.8 only x was written).
     fn load(s: &str) -> Option<Pos> {
         let s = s.trim();
-        match s.strip_prefix("free ") {
-            Some(x) => x.trim().parse().ok().map(Pos::Free),
-            None => s.parse().ok().map(Pos::Tray),
-        }
+        let Some(free) = s.strip_prefix("free ") else { return s.parse().ok().map(Pos::Tray) };
+        let n = free.split_whitespace().map(|v| v.parse().ok()).collect::<Option<Vec<i32>>>()?;
+        Some(Pos::Free { x: *n.first()?, y: n.get(1).copied().unwrap_or(0), back: n.get(2).copied() })
     }
 }
+
+/// The same spot on another monitor: keeps the distance to the nearer side, so it also fits a different width.
+fn mirror(x: i32, w: i32, from: RECT, to: RECT) -> i32 {
+    if x + w / 2 < (from.left + from.right) / 2 { to.left + x - from.left } else { to.right - (from.right - x) }
+}
+
 const TIMER_POLL: usize = 1;
 const TIMER_FULLSCREEN: usize = 2;
 
@@ -234,11 +241,12 @@ struct State {
     look: Look,
     notify: HWND,
     pos: Pos,
-    top: i32,
+    top: i32, // of the main taskbar
     w: usize,
     h: usize,
     last: Option<Battery>, // None = no mouse answering
     drag_dx: Option<i32>,
+    on_top: bool, // stay visible over fullscreen apps
 }
 
 thread_local! {
@@ -267,6 +275,27 @@ fn pos_file() -> PathBuf {
     settings_dir().join("gap.txt") // Pos::save(); the name predates free positions
 }
 
+fn on_top_file() -> PathBuf {
+    settings_dir().join("ontop.txt") // exists = on
+}
+
+fn monitor_at(p: POINT) -> RECT {
+    let mut mi: MONITORINFO = unsafe { zeroed() };
+    mi.cbSize = size_of::<MONITORINFO>() as u32;
+    unsafe { GetMonitorInfoW(MonitorFromPoint(p, MONITOR_DEFAULTTONEAREST), &mut mi) };
+    mi.rcMonitor
+}
+
+fn monitors() -> Vec<RECT> {
+    unsafe extern "system" fn add(_: HMONITOR, _: HDC, r: *mut RECT, list: LPARAM) -> BOOL {
+        (*(list as *mut Vec<RECT>)).push(*r);
+        1
+    }
+    let mut list: Vec<RECT> = Vec::new();
+    unsafe { EnumDisplayMonitors(null_mut(), null_mut(), Some(add), &mut list as *mut _ as LPARAM) };
+    list
+}
+
 fn rect(hwnd: HWND) -> RECT {
     let mut r: RECT = unsafe { zeroed() };
     unsafe { GetWindowRect(hwnd, &mut r) };
@@ -274,12 +303,26 @@ fn rect(hwnd: HWND) -> RECT {
 }
 
 impl State {
-    /// Near the tray it follows the tray's left edge (shifts when tray icons come and go); elsewhere it stays put.
-    fn x(&self) -> i32 {
+    /// Screen x, y. Near the tray it follows the tray's left edge (shifts when tray icons come and go); elsewhere it
+    /// stays put, pulled onto the nearest monitor if its own was unplugged.
+    fn spot(&self) -> (i32, i32) {
         match self.pos {
-            Pos::Tray(g) => rect(self.notify).left - g - self.w as i32,
-            Pos::Free(x) => rect(self.tray).left + x,
+            Pos::Tray(g) => (rect(self.notify).left - g - self.w as i32, self.top),
+            Pos::Free { x, y, .. } => {
+                let x = rect(self.tray).left + x;
+                let m = monitor_at(POINT { x: x + self.w as i32 / 2, y: self.top + y + self.h as i32 / 2 });
+                (self.fit(x, m), self.top_on(m))
+            }
         }
+    }
+
+    fn fit(&self, x: i32, m: RECT) -> i32 {
+        x.min(m.right - self.w as i32).max(m.left)
+    }
+
+    /// Same height above the bottom edge as on the main monitor.
+    fn top_on(&self, m: RECT) -> i32 {
+        m.bottom - (monitor_at(POINT { x: 0, y: 0 }).bottom - self.top)
     }
 
     fn snap(&self) -> i32 {
@@ -289,7 +332,7 @@ impl State {
     fn draw(&mut self) {
         self.w = self.look.width(self.last);
         let bgra = self.look.render(self.last, self.w, self.h).bgra();
-        let x = self.x();
+        let (x, y) = self.spot();
         unsafe {
             let screen = GetDC(null_mut());
             let mem = CreateCompatibleDC(screen);
@@ -305,7 +348,7 @@ impl State {
                 std::ptr::copy_nonoverlapping(bgra.as_ptr(), bits as *mut u8, bgra.len());
                 let old = SelectObject(mem, bmp);
                 let blend = BLENDFUNCTION { BlendOp: 0, BlendFlags: 0, SourceConstantAlpha: 255, AlphaFormat: 1 };
-                let (dst, src) = (POINT { x, y: self.top }, POINT { x: 0, y: 0 });
+                let (dst, src) = (POINT { x, y }, POINT { x: 0, y: 0 });
                 let size = SIZE { cx: self.w as i32, cy: self.h as i32 };
                 UpdateLayeredWindow(self.hwnd, screen, &dst, &size, mem, &src, 0, &blend, ULW_ALPHA);
                 SelectObject(mem, old);
@@ -325,17 +368,44 @@ impl State {
         self.draw();
     }
 
-    fn move_to(&mut self, x: i32) {
+    fn place(&self) {
+        let (x, y) = self.spot();
+        unsafe { SetWindowPos(self.hwnd, null_mut(), x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE) };
+    }
+
+    fn move_to(&mut self, x: i32, m: RECT) {
+        let x = self.fit(x, m);
         let gap = rect(self.notify).left - x - self.w as i32;
-        self.pos = Pos::pick(gap, x - rect(self.tray).left, self.snap());
-        unsafe {
-            SetWindowPos(self.hwnd, null_mut(), x, self.top, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE)
+        self.pos = Pos::pick(gap, x - rect(self.tray).left, self.top_on(m) - self.top, self.snap());
+        self.place();
+    }
+
+    /// Same spot on the next monitor; coming back to the main one, it follows the tray again if it did before.
+    fn switch_monitor(&mut self) {
+        let (x, y) = self.spot();
+        let here = monitor_at(POINT { x: x + self.w as i32 / 2, y: y + self.h as i32 / 2 });
+        let all = monitors();
+        let i = all.iter().position(|m| (m.left, m.top) == (here.left, here.top)).unwrap_or(0);
+        let Some(&next) = all.get((i + 1) % all.len().max(1)) else { return };
+        let gap = match self.pos {
+            Pos::Tray(g) => Some(g),
+            Pos::Free { back, .. } => back,
         };
+        match gap {
+            Some(g) if (next.left, next.top) == (0, 0) => self.pos = Pos::Tray(g), // the main monitor starts at 0,0
+            _ => {
+                self.move_to(mirror(x, self.w as i32, here, next), next);
+                if let Pos::Free { back, .. } = &mut self.pos {
+                    *back = gap;
+                }
+            }
+        }
+        self.place();
     }
 }
 
-/// True when the foreground window covers its whole monitor (video, game), so we should hide.
-fn fullscreen_app_in_front(tray: HWND) -> bool {
+/// True when the foreground window covers the whole monitor the widget is on (video, game), so we should hide.
+fn fullscreen_app_in_front(widget: HWND, tray: HWND) -> bool {
     unsafe {
         let fg = GetForegroundWindow();
         if fg.is_null() || fg == tray {
@@ -348,10 +418,8 @@ fn fullscreen_app_in_front(tray: HWND) -> bool {
             return false; // the desktop
         }
         let win = rect(fg);
-        let mut mi: MONITORINFO = zeroed();
-        mi.cbSize = size_of::<MONITORINFO>() as u32;
-        GetMonitorInfoW(MonitorFromWindow(fg, MONITOR_DEFAULTTONEAREST), &mut mi);
-        let m = mi.rcMonitor;
+        let w = rect(widget);
+        let m = monitor_at(POINT { x: (w.left + w.right) / 2, y: (w.top + w.bottom) / 2 });
         win.left <= m.left && win.top <= m.top && win.right >= m.right && win.bottom >= m.bottom
     }
 }
@@ -361,6 +429,8 @@ const MENU_RESET: usize = 2;
 const MENU_QUIT: usize = 3;
 const MENU_COLOR: usize = 4;
 const MENU_COLOR_RESET: usize = 5;
+const MENU_MONITOR: usize = 6;
+const MENU_ON_TOP: usize = 7;
 
 fn color_file() -> PathBuf {
     settings_dir().join("color.txt")
@@ -381,10 +451,10 @@ fn preview_color(c: [f32; 3]) {
 }
 
 unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
-    let cursor_x = || {
+    let cursor = || {
         let mut p = POINT { x: 0, y: 0 };
         GetCursorPos(&mut p);
-        p.x
+        p
     };
     match msg {
         WM_TIMER if wp == TIMER_POLL => {
@@ -392,12 +462,13 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
         }
         WM_TIMER if wp == TIMER_FULLSCREEN => {
             with(|s| {
-                if fullscreen_app_in_front(s.tray) {
+                if !s.on_top && fullscreen_app_in_front(hwnd, s.tray) {
                     ShowWindow(hwnd, SW_HIDE);
                 } else {
                     ShowWindow(hwnd, SW_SHOWNOACTIVATE);
-                    if s.drag_dx.is_none() && rect(hwnd).left != s.x() {
-                        s.move_to(s.x()); // tray width changed
+                    let r = rect(hwnd);
+                    if s.drag_dx.is_none() && (r.left, r.top) != s.spot() {
+                        s.place(); // tray width or monitors changed
                     }
                     // clicking the taskbar raises it above us; push back on top
                     SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
@@ -405,15 +476,15 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             });
         }
         WM_LBUTTONDOWN => {
-            let cx = cursor_x();
-            with(|s| s.drag_dx = Some(cx - s.x()));
+            let c = cursor();
+            with(|s| s.drag_dx = Some(c.x - s.spot().0));
             SetCapture(hwnd);
         }
         WM_MOUSEMOVE => {
-            let cx = cursor_x();
+            let c = cursor();
             with(|s| {
                 if let Some(dx) = s.drag_dx {
-                    s.move_to(cx - dx);
+                    s.move_to(c.x - dx, monitor_at(c));
                 }
             });
         }
@@ -426,58 +497,79 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             });
         }
         WM_RBUTTONUP => {
+            let on_top = with(|s| s.on_top).unwrap_or(false);
             let menu = CreatePopupMenu();
             for (id, label) in [
                 (MENU_REFRESH, "Refresh now"),
                 (MENU_COLOR, "Mouse color…"),
                 (MENU_COLOR_RESET, "Reset color"),
+                (MENU_MONITOR, "Move to other monitor"),
                 (MENU_RESET, "Reset position"),
+                (MENU_ON_TOP, "Always on top (even fullscreen)"),
                 (0, ""),
                 (MENU_QUIT, "Quit"),
             ] {
-                let flags = if id == 0 { MF_SEPARATOR } else { MF_STRING };
+                if id == MENU_MONITOR && monitors().len() < 2 {
+                    continue;
+                }
+                let flags = match id {
+                    0 => MF_SEPARATOR,
+                    MENU_ON_TOP if on_top => MF_CHECKED,
+                    _ => MF_STRING,
+                };
                 AppendMenuW(menu, flags, id, wide(label).as_ptr());
             }
-            let mut p = POINT { x: 0, y: 0 };
-            GetCursorPos(&mut p);
+            let p = cursor();
             SetForegroundWindow(hwnd); // required so the menu closes when clicking elsewhere
-            let cmd = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_NONOTIFY, p.x, p.y, 0, hwnd, null_mut());
+            TrackPopupMenu(menu, 0, p.x, p.y, 0, hwnd, null_mut()); // the choice arrives as WM_COMMAND
             DestroyMenu(menu);
-            match cmd as usize {
-                MENU_REFRESH => {
-                    with(|s| s.refresh());
-                }
-                MENU_RESET => {
-                    let _ = std::fs::remove_file(pos_file());
+        }
+        WM_COMMAND => match wp & 0xFFFF {
+            MENU_REFRESH => {
+                with(|s| s.refresh());
+            }
+            MENU_RESET => {
+                let _ = std::fs::remove_file(pos_file());
+                with(|s| {
+                    s.pos = Pos::Tray(DEFAULT_GAP);
+                    s.place();
+                });
+            }
+            MENU_MONITOR => {
+                with(|s| {
+                    s.switch_monitor();
+                    let _ = std::fs::write(pos_file(), s.pos.save());
+                });
+            }
+            MENU_ON_TOP => {
+                with(|s| {
+                    s.on_top = !s.on_top;
+                    let _ = if s.on_top { std::fs::write(on_top_file(), "") } else { std::fs::remove_file(on_top_file()) };
+                });
+            }
+            MENU_COLOR => {
+                let (current, scale) = with(|s| (s.look.color, s.look.scale)).unwrap_or((COLOR, 1.0));
+                if let Some(c) = picker::pick(hwnd, current, scale, preview_color) {
+                    let hex = format!("{:02x}{:02x}{:02x}", c[0] as u8, c[1] as u8, c[2] as u8);
+                    let _ = std::fs::write(color_file(), hex);
                     with(|s| {
-                        s.pos = Pos::Tray(DEFAULT_GAP);
-                        s.move_to(s.x());
-                    });
-                }
-                MENU_COLOR => {
-                    let (current, scale) = with(|s| (s.look.color, s.look.scale)).unwrap_or((COLOR, 1.0));
-                    if let Some(c) = picker::pick(hwnd, current, scale, preview_color) {
-                        let hex = format!("{:02x}{:02x}{:02x}", c[0] as u8, c[1] as u8, c[2] as u8);
-                        let _ = std::fs::write(color_file(), hex);
-                        with(|s| {
-                            s.look.color = c;
-                            s.draw();
-                        });
-                    }
-                }
-                MENU_COLOR_RESET => {
-                    let _ = std::fs::remove_file(color_file());
-                    with(|s| {
-                        s.look.color = COLOR;
+                        s.look.color = c;
                         s.draw();
                     });
                 }
-                MENU_QUIT => {
-                    DestroyWindow(hwnd);
-                }
-                _ => {}
             }
-        }
+            MENU_COLOR_RESET => {
+                let _ = std::fs::remove_file(color_file());
+                with(|s| {
+                    s.look.color = COLOR;
+                    s.draw();
+                });
+            }
+            MENU_QUIT => {
+                DestroyWindow(hwnd);
+            }
+            _ => {}
+        },
         WM_DESTROY => PostQuitMessage(0),
         _ => return DefWindowProcW(hwnd, msg, wp, lp),
     }
@@ -528,14 +620,14 @@ fn main() {
         STATE.with(|s| {
             *s.borrow_mut() = Some(State {
                 hwnd, tray, look, notify, pos: saved, top: bar.top, w, h,
-                last: None, drag_dx: None,
+                last: None, drag_dx: None, on_top: on_top_file().exists(),
             })
         });
         with(|s| {
             // older versions saved every spot as a tray gap; a far one is really a parked position
             if let Pos::Tray(g) = s.pos {
                 if g.abs() > s.snap() {
-                    s.pos = Pos::Free(s.x() - rect(s.tray).left);
+                    s.pos = Pos::Free { x: s.spot().0 - rect(s.tray).left, y: 0, back: None };
                 }
             }
             s.refresh()
@@ -558,15 +650,31 @@ mod tests {
 
     #[test]
     fn position_snaps_to_tray_only_when_close() {
-        assert_eq!(Pos::pick(2, 1500, 24), Pos::Tray(2));
-        assert_eq!(Pos::pick(-10, 1500, 24), Pos::Tray(-10));
-        assert_eq!(Pos::pick(900, 60, 24), Pos::Free(60));
-        for p in [Pos::Tray(2), Pos::Tray(-5), Pos::Free(60)] {
+        let free = |x, y, back| Pos::Free { x, y, back };
+        assert_eq!(Pos::pick(2, 1500, 0, 24), Pos::Tray(2));
+        assert_eq!(Pos::pick(-10, 1500, 0, 24), Pos::Tray(-10));
+        assert_eq!(Pos::pick(900, 60, 0, 24), free(60, 0, None));
+        assert_eq!(Pos::pick(2, 1500, -1080, 24), free(1500, -1080, None), "monitor above: same x, but no tray there");
+        for p in [Pos::Tray(2), Pos::Tray(-5), free(60, 0, None), free(-300, -200, Some(-5))] {
             assert_eq!(Pos::load(&p.save()), Some(p));
         }
+        assert_eq!(Pos::load("free 1983"), Some(free(1983, 0, None))); // v1.0.8 and older
+        assert_eq!(Pos::load("free 1 x"), None);
         assert_eq!(Pos::load("37
 "), Some(Pos::Tray(37))); // file from older versions
         assert_eq!(Pos::load("junk"), None);
+    }
+
+    #[test]
+    fn mirrors_to_the_same_spot_and_back() {
+        let m = |left, right| RECT { left, right, top: 0, bottom: 1080 };
+        let (a, b, wide) = (m(0, 1920), m(1920, 3840), m(-2560, 0));
+        for x in [0, 63, 1500, 1868] {
+            assert_eq!(mirror(x, 52, a, b), x + 1920);
+            assert_eq!(mirror(x + 1920, 52, b, a), x);
+            assert_eq!(mirror(mirror(x, 52, a, wide), 52, wide, a), x);
+        }
+        assert_eq!(mirror(1868, 52, a, wide), -52, "stays at the right edge of a wider monitor");
     }
 
     #[test]

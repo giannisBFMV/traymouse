@@ -12,10 +12,10 @@ No vendor software, no tray clutter, no surprises when your mouse dies mid-game.
 - 🔴 **Low battery warning.** Below 25% the mouse and the number turn red.
 - ⚡ **Charging indicator.** Plug in the cable and you get a bolt plus the current level.
 - ❌ **Connection status.** A red ✕ when the receiver is unplugged or the mouse is off.
-- 🎮 **Stays out of your way.** Hides automatically over fullscreen games and videos.
+- 🎮 **Stays out of your way.** Hides automatically over fullscreen games and videos, unless you turn on *Always on top*.
 - 🪶 **Tiny.** One ~450 KB `.exe`, about 12 MB of RAM, nothing to install.
 
-**What's new in v1.0.8:** the VXE R1 SE+ now works. See the [changelog](CHANGELOG.md).
+**What's new in v1.0.9:** move the widget to your other monitor in one click, and keep it on top of fullscreen videos and games. See the [changelog](CHANGELOG.md).
 
 ## Download
 
@@ -63,6 +63,8 @@ If several supported mice are connected, TrayMouse shows the first one that's sw
 | Do this | To |
 |---|---|
 | **Drag** the widget | move it anywhere on the taskbar (it's remembered). Drop it next to the tray and it follows the tray icons; drop it anywhere else and it stays put |
+| **Right-click** → *Move to other monitor* | put it at the same spot on your other monitor, and back |
+| **Right-click** → *Always on top (even fullscreen)* | keep it visible over fullscreen videos and borderless games (turn it on before going fullscreen) |
 | **Right-click** → *Refresh now* | read the battery immediately (it also refreshes every 5 seconds) |
 | **Right-click** → *Mouse color…* / *Reset color* | change the mouse icon's color |
 | **Right-click** → *Reset position* | put it back next to the tray |
@@ -74,10 +76,10 @@ TrayMouse is **100% open source**, and **it collects no data at all**. It has no
 
 ## Good to know
 
-- **Windows 10 and 11**, with the taskbar at the bottom of the main screen. The text is white, so it looks best on a dark taskbar.
+- **Windows 10 and 11**, with the taskbar at the bottom of the screen. The text is white, so it looks best on a dark taskbar.
 - **Voltage-based mice** (G Pro Wireless, original Superlight) report a voltage, not a percentage, so the number is an estimate (±10%). Right after unplugging the charger it reads a little high and settles over the next 30–60 minutes.
 - **Logitech G HUB** may show a different number for those mice, because G HUB estimates battery from its own usage timers instead of reading the battery.
-- Windows 11 doesn't allow apps inside the taskbar, so TrayMouse floats just above it and hides itself when a fullscreen app is in front.
+- Windows 11 doesn't allow apps inside the taskbar, so TrayMouse floats just above it and hides itself when a fullscreen app is in front on the same monitor (unless *Always on top* is on). Games in *exclusive* fullscreen draw over everything, so use borderless there.
 
 ## Build from source
 

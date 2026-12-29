@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.9
+
+- **Move to other monitor** (right-click menu): puts the widget at the same spot on your other monitor, and back again.
+- **Always on top (even fullscreen)** (right-click menu): keeps the battery visible over fullscreen videos and borderless games. Off by default.
+- A fullscreen app now only hides the widget when it's on the same monitor.
+
 ## v1.0.8
 
 - **VXE R1 SE+** now works through its 1K nano dongle or on the cable. Tested on the real mouse.
