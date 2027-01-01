@@ -1,0 +1,70 @@
+# Push a tag like v1.2.3 to release: GitHub release + npm publish.
+# npm's trusted publisher is tied to this file's name, so don't rename it without updating npmjs.com.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      RUSTFLAGS: -C target-feature=+crt-static
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check versions and collect release notes
+        run: node tools/release_notes.js "$env:GITHUB_REF_NAME" notes.md
+      - run: cargo build --release --locked
+      - run: cargo test --release --locked
+      - name: Collect the release files
+        run: |
+          New-Item -ItemType Directory dist | Out-Null
+          Copy-Item target/release/traymouse.exe, notes.md dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: dist/
+          if-no-files-found: error
+
+  github-release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" traymouse.exe --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
+
+  npm-publish:
+    needs: github-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing (OIDC): no stored token
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: dist
+      # The same exe that is attached to the GitHub release
+      - run: cp dist/traymouse.exe bin/traymouse.exe
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24 # trusted publishing needs npm 11.5.1 or later
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm publish
