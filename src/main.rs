@@ -7,6 +7,7 @@
 
 mod mice;
 mod picker;
+mod startup;
 use mice::{read_battery, Battery};
 
 use ab_glyph::{Font, FontVec, PxScale, ScaleFont};
@@ -431,6 +432,7 @@ const MENU_COLOR: usize = 4;
 const MENU_COLOR_RESET: usize = 5;
 const MENU_MONITOR: usize = 6;
 const MENU_ON_TOP: usize = 7;
+const MENU_STARTUP: usize = 8;
 
 fn color_file() -> PathBuf {
     settings_dir().join("color.txt")
@@ -498,6 +500,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
         }
         WM_RBUTTONUP => {
             let on_top = with(|s| s.on_top).unwrap_or(false);
+            let starts = startup::enabled();
             let menu = CreatePopupMenu();
             for (id, label) in [
                 (MENU_REFRESH, "Refresh now"),
@@ -506,6 +509,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                 (MENU_MONITOR, "Move to other monitor"),
                 (MENU_RESET, "Reset position"),
                 (MENU_ON_TOP, "Always on top (even fullscreen)"),
+                (MENU_STARTUP, "Start with Windows"),
                 (0, ""),
                 (MENU_QUIT, "Quit"),
             ] {
@@ -515,6 +519,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                 let flags = match id {
                     0 => MF_SEPARATOR,
                     MENU_ON_TOP if on_top => MF_CHECKED,
+                    MENU_STARTUP if starts => MF_CHECKED,
                     _ => MF_STRING,
                 };
                 AppendMenuW(menu, flags, id, wide(label).as_ptr());
@@ -547,6 +552,12 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                     let _ = if s.on_top { std::fs::write(on_top_file(), "") } else { std::fs::remove_file(on_top_file()) };
                 });
             }
+            MENU_STARTUP => {
+                if let Err(e) = startup::set_enabled(!startup::enabled()) {
+                    let text = wide(&format!("Couldn't turn on Start with Windows.\n\n{e}"));
+                    MessageBoxW(hwnd, text.as_ptr(), wide("TrayMouse").as_ptr(), MB_ICONWARNING);
+                }
+            }
             MENU_COLOR => {
                 let (current, scale) = with(|s| (s.look.color, s.look.scale)).unwrap_or((COLOR, 1.0));
                 if let Some(c) = picker::pick(hwnd, current, scale, preview_color) {
@@ -577,6 +588,8 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
 }
 
 fn main() {
+    // before the single-instance check: `npx traymouse@latest` updates the startup copy even while one is running
+    startup::refresh();
     unsafe {
         // one widget only: a second launch (e.g. running `npx traymouse` again) just exits
         use windows_sys::Win32::System::Threading::CreateMutexW;
