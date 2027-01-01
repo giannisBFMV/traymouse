@@ -1,0 +1,24 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    # Windows: the app is Windows-only and some tests read C:\Windows\Fonts\seguisb.ttf
+    runs-on: windows-latest
+    env:
+      # Link the C runtime into the exe, so users don't need the Visual C++ redistributable
+      RUSTFLAGS: -C target-feature=+crt-static
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: cargo build --release --locked
+      # Tests that need a real mouse are #[ignore]d, so they don't run here
+      - run: cargo test --release --locked

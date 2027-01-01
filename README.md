@@ -103,7 +103,26 @@ The mouse protocols live in [`src/mice.rs`](src/mice.rs), with one short section
 
 ### Publishing a new version (maintainers)
 
-Bump `version` in `package.json` and `Cargo.toml`, build the release exe, copy it to `bin/traymouse.exe`, then run `npm publish`. Also attach the same exe to a GitHub release.
+1. Set the new `version` in `package.json` and `Cargo.toml`, run `cargo build` so `Cargo.lock` picks it up, and add a `## vX.Y.Z` section to `CHANGELOG.md`.
+2. Merge to `main`.
+3. Tag that commit and push the tag:
+
+   ```bash
+   git tag vX.Y.Z
+   git push origin vX.Y.Z
+   ```
+
+The [release workflow](.github/workflows/release.yml) does the rest: it checks that the versions agree, builds and tests the exe, creates the GitHub release with the changelog section, and publishes the same exe to npm. If a step fails for a passing reason, use **Re-run failed jobs**, not **Re-run all jobs**, so the release and npm get the same exe.
+
+#### One-time npm setup
+
+The workflow uses [trusted publishing](https://docs.npmjs.com/trusted-publishers), so there is no npm token to store.
+
+1. On npmjs.com, open the `traymouse` package, then **Settings → Trusted Publisher → GitHub Actions**.
+2. Enter organization or user `giannisBFMV`, repository `traymouse`, workflow filename `release.yml`, and leave the environment empty. These are case-sensitive.
+3. Under **Allowed actions**, tick `npm publish`. Without it the workflow can only stage a version, and the publish step fails.
+4. Do this shortly before a release: a new trusted publisher expires if nothing is published with it within 2 days. If it expires, delete it and add it again.
+5. After the first release from the workflow works, set **Settings → Publishing access** to **Require two-factor authentication and disallow tokens**, and revoke old npm tokens.
 
 ## Credits
 
