@@ -32,7 +32,9 @@ Running it again while TrayMouse is already up does nothing, so you never get tw
 > Windows SmartScreen may warn you because the app isn't code-signed (signing costs money).
 > Click **More info → Run anyway**, or build it yourself from source (see below).
 
-**Start with Windows:** press `Win + R`, type `shell:startup`, and put a shortcut to `traymouse.exe` in that folder (or a `.cmd` file containing `npx traymouse`).
+**Start with Windows:** right-click the widget and tick **Start with Windows** (off by default). TrayMouse keeps its own copy in `%LOCALAPPDATA%\TrayMouse` and starts that one, so you can delete the download or clear the npx cache. Running a newer version (for example `npx traymouse@latest`) updates the copy, which takes over at the next sign-in. Untick it to remove the startup entry.
+
+If you added a shortcut or `.cmd` file to `shell:startup` yourself before, delete it.
 
 ## Supported mice
 
@@ -65,6 +67,7 @@ If several supported mice are connected, TrayMouse shows the first one that's sw
 | **Drag** the widget | move it anywhere on the taskbar (it's remembered). Drop it next to the tray and it follows the tray icons; drop it anywhere else and it stays put |
 | **Right-click** → *Move to other monitor* | put it at the same spot on your other monitor, and back |
 | **Right-click** → *Always on top (even fullscreen)* | keep it visible over fullscreen videos and borderless games (turn it on before going fullscreen) |
+| **Right-click** → *Start with Windows* | start TrayMouse when you sign in |
 | **Right-click** → *Refresh now* | read the battery immediately (it also refreshes every 5 seconds) |
 | **Right-click** → *Mouse color…* / *Reset color* | change the mouse icon's color |
 | **Right-click** → *Reset position* | put it back next to the tray |
@@ -72,7 +75,7 @@ If several supported mice are connected, TrayMouse shows the first one that's sw
 
 ## Privacy
 
-TrayMouse is **100% open source**, and **it collects no data at all**. It has no network code: no telemetry, no analytics, no update checks, no accounts. It only talks to your mouse's USB receiver. Your color and position are saved in two small text files in `%APPDATA%\TrayMouse`.
+TrayMouse is **100% open source**, and **it collects no data at all**. It has no network code: no telemetry, no analytics, no update checks, no accounts. It only talks to your mouse's USB receiver. Your settings are saved in small text files in `%APPDATA%\TrayMouse`. If you turn on *Start with Windows*, a copy of the app goes in `%LOCALAPPDATA%\TrayMouse` and one entry is added to your user's startup list in the registry.
 
 ## Good to know
 

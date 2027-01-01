@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Start with Windows** (right-click menu): starts TrayMouse when you sign in. Off by default. It runs from its own copy in `%LOCALAPPDATA%\TrayMouse`, so deleting the download or clearing the npx cache doesn't break it, and launching a newer version updates the copy.
+
 ## v1.0.9
 
 - **Move to other monitor** (right-click menu): puts the widget at the same spot on your other monitor, and back again.
